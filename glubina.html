@@ -9,7 +9,7 @@
 *{box-sizing:border-box}
 body{background:#07080a;color:#efe8d8;font-family:'Segoe UI',sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0}
 .box{width:435px;max-width:100vw;height:100vh;max-height:850px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;background:#14161d;border:1px solid #3a332a;box-shadow:0 8px 32px rgba(0,0,0,.9)}
-.bg-art{position:absolute;inset:0;background-size:cover;background-position:center 35%;transform:scale(1.10);transition:background-image .35s ease;z-index:0}
+.bg-art{position:absolute;inset:0;background-size:cover;background-position:center 52%;transform:scale(1.06);transition:background-image .35s ease;z-index:0}
 .bg-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,10,16,.84) 0%,rgba(8,10,16,.10) 30%,rgba(8,10,16,.18) 54%,rgba(8,10,16,.92) 84%,rgba(6,7,11,.98) 100%);pointer-events:none;z-index:1}
 .top-hud,.mid-stage,.bot-hud{position:relative;z-index:2}
 .hud-hero{background:linear-gradient(180deg,rgba(22,25,36,.92),rgba(14,16,24,.88));backdrop-filter:blur(4px);padding:6px 9px;border-bottom:1px solid rgba(212,175,55,.45);display:flex;gap:8px;align-items:center}
@@ -740,14 +740,13 @@ function navTap(loc){
     return;
   }
   hubLoc=loc;
-  const titles={well:'🕳️ Край Колодца',market:'🏪 Рыночная площадь',tavern:'🍺 Таверна «Усталый беглец»',temple:'⛪ Храм Изгнанников'};
-  msg("🚶 Переход: <b>"+titles[loc]+"</b>",1);
   ui(); btn();
 }
 function tapScene(){
   if(!p||md!='ex'||busy)return;
   if(p.d===0){
-    if(hubLoc=='market')openMarketMode('market');
+    if(hubLoc=='well'){p.hp=p.mhp;p.mp=p.mmp;saveGame();ui();alert('⛺ Ты присел у костра беглецов и полностью восстановил здоровье и ману!');}
+    else if(hubLoc=='market')openMarketMode('market');
     else if(hubLoc=='tavern')talkInnkeeper();
     else if(hubLoc=='temple')openMdl('alt',true);
   }else if(isSafe(p.d)){
@@ -760,11 +759,13 @@ function openMarketMode(mode){
 }
 function talkInnkeeper(){
   const lines=new Array(
-    "🍺 <b>Трактирщик протирает кружку:</b> «Слышал? На 6-м этаже завёлся шустрый Гоблин-воришка — срезает 5% золота и драпает. Но если поймаешь его до смерти Мини-босса, вернёшь всё до монетки!»",
-    "🍺 <b>Трактирщик прищуривается:</b> «В Храме Изгнанников молитва твоему богу длится целый час, зато не нужно спускаться в подземелье. А внизу у Алтарей боги отвечают за 20 минут.»",
-    "🍺 <b>Трактирщик шепчет:</b> «Скоро у меня появятся настоящие поручения для беглецов вроде тебя — зачистка ярусов и поиск реликвий. Заглядывай почаще!»"
+    "«Слышал? На 6-м этаже завёлся шустрый Гоблин-воришка — срезает 5% золота и драпает. Но если поймаешь его до смерти Мини-босса, вернёшь всё до монетки!»",
+    "«В Храме Изгнанников молитва твоему богу длится целый час, зато не нужно спускаться в подземелье. А внизу у Алтарей боги отвечают за 20 минут.»",
+    "«Скоро у меня появятся настоящие поручения для беглецов вроде тебя — зачистка ярусов и поиск реликвий. Заглядывай почаще!»"
   );
-  msg(lines.at(Math.floor(Math.random()*lines.length)),0,'wn');
+  document.getElementById('alt-hdr').innerText='🍺 Таверна «Усталый беглец»';
+  document.getElementById('alt-list').innerHTML='<div class="rcard"><b>🧔 Трактирщик протирает кружку:</b><br><br>'+lines.at(Math.floor(Math.random()*lines.length))+'</div><button class="gr" onclick="p.hp=p.mhp;p.mp=p.mmp;saveGame();ui();openMdl(\'alt\',false)">🍲 Поесть горячей похлёбки (восстановить HP и MP)</button>';
+  document.getElementById('alt').style.display='flex';
 }
 function init(forceNew){
   new Array('bag','alch','mkt','trd','alt','popov','afkov','banov').forEach(x=>document.getElementById(x).style.display='none');
@@ -999,7 +1000,9 @@ function ui(){
     document.getElementById('en-lbl').innerText='⭐ Опыт: '+xpPct+'%';
     document.getElementById('en-fill').style.width=xpPct+'%';
   }
-  const pill=document.getElementById('loc-pill');
+  const lg=document.getElementById('log');
+if(lg)lg.style.display=(md=='ex'&&p.d===0)?'none':'flex';
+const pill=document.getElementById('loc-pill');
   const nb=document.getElementById('nav-bar');
   if(md=='race'){
     setSceneBg('well');
@@ -1976,20 +1979,13 @@ function btn(){
     const alchBtn='<button '+(busy||!isDw?'disabled':'')+' onclick="openMdl(\'alch\',true)">⚗️ Алхимия</button>';
     let b='';
     if(p.d==0){
-      if(hubLoc=='well'){
-        b+='<button class="pr" '+dis+' onclick="goToFloor(1)">⬇️ На 1 этаж</button>';
-        if((p.maxD||0)>1)b+='<button class="up" '+dis+' onclick="goToFloor('+p.maxD+')">⚡ На '+p.maxD+' этаж</button>';
-        else b+='<button class="gr" '+dis+' onclick="p.hp=p.mhp;p.mp=p.mmp;msg(\'⛺ Ты отдохнул у костра беглецов.\',1);saveGame();ui()">⛺ Костёр</button>';
-        if((p.maxD||0)>1)b+='<button class="gr fl" '+dis+' onclick="p.hp=p.mhp;p.mp=p.mmp;msg(\'⛺ Ты отдохнул у костра беглецов.\',1);saveGame();ui()">⛺ Отдохнуть у костра</button>';
-      }else if(hubLoc=='market'){
-        b+='<button class="pr" '+dis+' onclick="openMarketMode(\'market\')">🎪 Палатки Рынка</button><button class="up" '+dis+' onclick="openMarketMode(\'shop\')">💰 Лавка скупщика</button>';
-      }else if(hubLoc=='tavern'){
-        b+='<button class="up" '+dis+' onclick="talkInnkeeper()">💬 Трактирщик</button><button class="gr" '+dis+' onclick="p.hp=p.mhp;p.mp=p.mmp;msg(\'🍺 Ты поел горячей похлёбки и восстановил все силы в Таверне.\',1);saveGame();ui()">🍲 Отдохнуть в Таверне</button>';
-      }else if(hubLoc=='temple'){
-        const gInfo=GODS[p.rkey]||GODS.orc;
-        b+='<button class="up fl" '+dis+' onclick="openMdl(\'alt\',true)">🙏 Помолиться '+gInfo.name+' (60 мин.)</button>';
-      }
-      if(isDw)b+='<button class="fl" '+dis+' onclick="openMdl(\'alch\',true)">⚗️ Алхимия гнома</button>';
+         if(hubLoc=='well'){
+     b+='<button class="pr" '+dis+' onclick="goToFloor(1)">⬇️ На 1 этаж</button>';
+     if((p.maxD||0)>1)b+='<button class="up" '+dis+' onclick="goToFloor('+p.maxD+')">⚡ На '+p.maxD+' этаж</button>';
+     else b+='<button class="gr" '+dis+' onclick="tapScene()">⛺ Костёр</button>';
+     if((p.maxD||0)>1)b+='<button class="gr fl" '+dis+' onclick="tapScene()">⛺ Отдохнуть у костра</button>';
+   }
+   if(isDw)b+='<button class="fl" '+dis+' onclick="openMdl(\'alch\',true)">⚗️ Алхимия гнома</button>';
     }else if(isSafe(p.d)){
       const gInfo=GODS[p.rkey]||GODS.orc;
       b+='<button class="pr fl" '+dis+' onclick="go()">⬇️ Спуститься на '+(p.d+1)+' этаж</button>';

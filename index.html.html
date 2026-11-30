@@ -1,0 +1,2027 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Колодец</title>
+<script>document.write('<scr'+'ipt src="https://telegram.org'+'/js/telegram-web-app.js"></scr'+'ipt>');</script>
+<style>
+*{box-sizing:border-box}
+body{background:#07080a;color:#efe8d8;font-family:'Segoe UI',sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0}
+.box{width:435px;max-width:100vw;height:100vh;max-height:850px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;background:#14161d;border:1px solid #3a332a;box-shadow:0 8px 32px rgba(0,0,0,.9)}
+.bg-art{position:absolute;inset:0;background-size:cover;background-position:center 52%;transform:scale(1.06);transition:background-image .35s ease;z-index:0}
+.bg-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,10,16,.84) 0%,rgba(8,10,16,.10) 30%,rgba(8,10,16,.18) 54%,rgba(8,10,16,.92) 84%,rgba(6,7,11,.98) 100%);pointer-events:none;z-index:1}
+.top-hud,.mid-stage,.bot-hud{position:relative;z-index:2}
+.hud-hero{background:linear-gradient(180deg,rgba(22,25,36,.92),rgba(14,16,24,.88));backdrop-filter:blur(4px);padding:6px 9px;border-bottom:1px solid rgba(212,175,55,.45);display:flex;gap:8px;align-items:center}
+.av-wrap{position:relative;width:54px;height:54px;flex-shrink:0;border:2px solid #d4af37;border-radius:7px;background:radial-gradient(circle,#362c22,#14110e);display:flex;align-items:center;justify-content:center;box-shadow:0 0 10px rgba(0,0,0,.8)}
+.av-race{position:absolute;top:-5px;left:50%;transform:translateX(-50%);background:linear-gradient(180deg,#5d4037,#3e2723);border:1px solid #ffd54f;border-radius:4px;padding:0 5px;font-size:8.5px;color:#ffe082;font-weight:bold;white-space:nowrap}
+.av-lvl{position:absolute;bottom:-4px;right:-5px;background:linear-gradient(180deg,#1b263b,#0d131f);border:1.5px solid #ffd54f;border-radius:5px;padding:0 5px;font-size:11px;font-weight:bold;color:#fff;text-shadow:1px 1px 1px #000}
+.hud-bars{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+.hud-top-row{display:flex;justify-content:space-between;align-items:center;font-size:11.5px}
+.hbar{background:#0b0d13;border:1px solid #3c4252;border-radius:4px;height:14px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;padding:0 5px}
+.hfill-hp{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#2e7d32,#66bb6a);transition:width .25s}
+.hfill-mp{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#1565c0,#42a5f5);transition:width .25s}
+.hfill-xp{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#6a1b9a,#ab47bc);transition:width .25s}
+.hfill-en{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#ef6c00,#ffca28);transition:width .25s}
+.hbar span{position:relative;z-index:1;font-size:9.5px;font-weight:bold;color:#fff;text-shadow:1px 1px 2px #000}
+.sub-strip{background:rgba(14,16,22,.82);padding:3px 9px;font-size:10.5px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,.1);color:#d8cfc0}
+.buffbar{background:rgba(24,46,30,.9);border-bottom:1px solid #4caf50;color:#a5d6a7;font-size:10px;padding:3px 9px;display:none}
+.mid-stage{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:8px;overflow:hidden}
+.loc-pill{align-self:center;background:rgba(15,18,26,.82);border:1px solid rgba(255,213,79,.6);border-radius:16px;padding:4px 14px;font-size:12px;color:#ffe082;font-weight:bold;text-shadow:0 1px 3px #000;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+.hotspot{flex:1;cursor:pointer}
+#log{max-height:130px;overflow-y:auto;padding:6px 8px;display:flex;flex-direction:column;gap:4px;background:rgba(12,14,20,.65);backdrop-filter:blur(3px);border:1px solid rgba(255,255,255,.12);border-radius:8px}
+.m{background:rgba(28,31,42,.88);border:1px solid rgba(255,255,255,.12);padding:5px 8px;border-radius:6px;font-size:12px;max-width:92%;line-height:1.32}
+.p{background:rgba(36,58,88,.9);border-color:#4b74a8;align-self:flex-end}
+.sf{background:rgba(24,52,36,.9);border-color:#438a5e}
+.bs{background:rgba(58,24,34,.92);border-color:#a8384e}
+.el{background:rgba(46,24,62,.92);border-color:#8e44ad}
+.wn{background:rgba(58,42,18,.92);border-color:#d49b35;color:#ffe082}
+.tmr{background:rgba(34,31,24,.94);border:1px solid #d4a23e;color:#ffd54f;text-align:center;font-size:12px;padding:6px;border-radius:5px;display:none;margin:0 8px 5px}
+.belt{background:rgba(14,16,22,.85);border-top:1px solid rgba(212,175,55,.3);padding:4px 7px;display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.bsl{aspect-ratio:1;background:linear-gradient(180deg,#232634,#12141c);border:1px solid #6b5b43;border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;cursor:pointer;font-size:8px;color:#b8ae9e}
+.bsl:hover:not(.lk):not(.cd){border-color:#ffd54f}
+.bsl.lk{opacity:.32;cursor:not-allowed;border-style:dashed}
+.bsl.cd{opacity:.45;cursor:not-allowed}
+.bsl .btag{position:absolute;top:1px;left:2px;font-size:7px;color:#e0d6c3;font-weight:bold;text-shadow:1px 1px 1px #000}
+.bsl .bcnt{position:absolute;bottom:1px;right:2px;font-size:8px;color:#ffd54f;font-weight:bold;text-shadow:1px 1px 1px #000}
+.kb{padding:6px 8px;background:rgba(16,18,25,.9);display:grid;grid-template-columns:1fr 1fr;gap:6px;border-top:1px solid rgba(255,255,255,.1)}
+button{background:linear-gradient(180deg,#303445,#1e212d);color:#f2ead8;border:1px solid #596078;padding:8px;border-radius:6px;font-size:12.5px;font-weight:600;cursor:pointer;text-align:center;box-shadow:0 2px 5px rgba(0,0,0,.5)}
+button:hover:not(:disabled){border-color:#ffd54f;filter:brightness(1.1)}
+button:disabled{opacity:.38;cursor:not-allowed}
+.pr{background:linear-gradient(180deg,#396294,#223d61);border-color:#6ca0dc}
+.dg{background:linear-gradient(180deg,#8c3232,#571c1c);border-color:#d45b5b}
+.up{background:linear-gradient(180deg,#946b22,#5e4212);border-color:#f0c05a;color:#fff2cc}
+.gr{background:linear-gradient(180deg,#2d6e46,#1b472c);border-color:#57b87c}
+.fl{grid-column:span 2}.sub{display:block;font-size:10px;color:#c2b9a7;font-weight:normal;margin-top:2px}
+.nav-bar{background:linear-gradient(180deg,#1a1d28,#0e1017);border-top:1px solid rgba(212,175,55,.45);display:grid;grid-template-columns:repeat(5,1fr);padding:4px 2px}
+.nav-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;color:#a8b0c4;cursor:pointer;padding:3px 2px;border-radius:5px;gap:1px}
+.nav-btn.act{color:#ffd54f;background:rgba(255,213,79,.12);font-weight:bold}
+.nav-btn span{font-size:16px;line-height:1.1}
+.mdl{display:none;position:absolute;inset:0;background:#141312;z-index:20;flex-direction:column}
+.bh{background:linear-gradient(180deg,#26221d,#191714);padding:8px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #4a3f30}
+.l2wrap{display:grid;grid-template-columns:162px 1fr;gap:7px;padding:7px;flex:1;overflow-y:auto}
+.doll{background:radial-gradient(circle at center,#2b241d 0%,#11100f 100%);border:1px solid #524534;border-radius:4px;padding:6px;display:flex;flex-direction:column;justify-content:space-between}
+.dgrid3{display:grid;grid-template-columns:repeat(3,40px);gap:5px;justify-content:center;margin:3px 0}
+.dhands{display:flex;justify-content:center;gap:14px;margin-top:6px;padding-top:5px;border-top:1px solid #2e271e}
+.dsl{width:40px;height:40px;background:linear-gradient(180deg,#1c1916,#0d0c0b);border:1px solid #7d6338;box-shadow:inset 0 0 6px #000;border-radius:3px;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer}
+.dsl:hover{border-color:#f0c76e}.dsl.dual{opacity:.65;border-style:dashed}
+.dsl .pl{position:absolute;bottom:1px;left:2px;font-size:9px;color:#ffd54f;font-weight:bold}
+.dsl .lv{position:absolute;bottom:1px;right:2px;font-size:8.5px;color:#e0d6c3;font-weight:bold}
+.dstats{font-size:10px;color:#c2b8a8;border-top:1px solid #332c22;padding-top:4px;line-height:1.35}
+.srow{display:flex;justify-content:space-between;align-items:center;margin:1px 0}
+.sbtn{padding:0 5px;font-size:10px;background:#3a5228;border-color:#6ca144;color:#dfffc7;border-radius:3px;line-height:1.3}
+.invbox{background:#171615;border:1px solid #463c2e;border-radius:4px;display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;background:#1e1c19;border-bottom:1px solid #3d3428}
+.tab{flex:1;padding:5px 2px;font-size:10px;text-align:center;cursor:pointer;color:#8f8679;border-right:1px solid #2e2820}
+.tab.act{background:#2b2620;color:#f0c76e;font-weight:bold}
+.igrid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:5px;overflow-y:auto;flex:1;align-content:start}
+.isl{aspect-ratio:1;background:#0e0d0c;border:1px solid #363027;border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9px;cursor:pointer;position:relative}
+.isl.em{opacity:.28;cursor:default}.isl.r1{border-color:#4b8b3b}.isl.r2{border-color:#3b6ea5}.isl.r3{border-color:#8e44ad}.isl.r4{border-color:#c8962e}
+.isl .cnt{position:absolute;bottom:1px;right:2px;font-size:8.5px;color:#e8dfc8;font-weight:bold;text-shadow:1px 1px 1px #000}
+.isl .toptag{position:absolute;top:1px;left:2px;font-size:7px;color:#b8ae9e;font-weight:bold;text-shadow:1px 1px 1px #000}
+.eq-in{background:#141210;border-top:1px solid #332c22;padding:4px 7px;font-size:10px;color:#a89f91;display:flex;flex-direction:column;gap:2px}
+.ifoot{background:#1c1a17;padding:5px 8px;font-size:10.5px;display:flex;justify-content:space-between;border-top:1px solid #383024;color:#c9a654}
+.actbar{background:#1f1c18;border-top:1px solid #463c2e;padding:6px 10px;font-size:11.5px;display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:32px;flex-wrap:wrap}
+.list{padding:10px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:7px}
+.card{background:#1d1b18;border:1px solid #3d3428;border-radius:5px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;font-size:12px;gap:8px}
+.scard{background:#1d1b18;border:1px solid #3d3428;border-radius:5px;padding:8px 10px;display:flex;flex-direction:column;gap:5px;font-size:12px}
+.rcard{background:rgba(26,24,21,.95);border:1px solid #7d6338;border-radius:6px;padding:10px;font-size:12px;line-height:1.45}
+.popov{display:none;position:absolute;inset:0;background:rgba(0,0,0,.85);z-index:35;align-items:center;justify-content:center;padding:16px}
+.popbox{background:linear-gradient(180deg,#2b2419,#171410);border:2px solid #e2b04a;border-radius:8px;padding:16px;text-align:center;max-width:340px;box-shadow:0 0 24px rgba(226,176,74,.45)}
+.ecard{background:rgba(28,16,20,.92);border:1px solid #5c2830;border-radius:5px;padding:4px 7px;margin-bottom:3px;cursor:pointer}
+.ecard.tgt{border-color:#ffd54f;background:rgba(46,24,29,.96)}
+</style>
+</head>
+<body>
+<div class="box" id="gamebox">
+  <div class="bg-art" id="bg-art"></div>
+  <div class="bg-shade"></div>
+  <div class="top-hud">
+    <div class="hud-hero">
+      <div class="av-wrap" id="av-wrap" onclick="openMdl('bag',true)" style="cursor:pointer">
+        <div class="av-race" id="av-race">ГЕРОЙ</div>
+        <div id="av-img" style="width:100%;height:100%;border-radius:5px;overflow:hidden;display:flex;align-items:center;justify-content:center"></div>
+        <div class="av-lvl" id="lvl">1</div>
+      </div>
+      <div class="hud-bars">
+        <div class="hud-top-row">
+          <b id="rc" style="color:#fff;text-shadow:1px 1px 2px #000">Выбор героя</b>
+          <span style="font-size:10.5px;color:#ffd54f">💰 <b id="g">0</b> • <span id="clock">🕒 00:00</span></span>
+        </div>
+        <div class="hbar">
+          <div class="hfill-hp" id="hp-fill" style="width:100%"></div>
+          <span>❤️ <b id="hp">100</b> / <b id="mhp">100</b></span>
+          <span id="hp-pct">100%</span>
+        </div>
+        <div class="hbar" id="mp-bar">
+          <div class="hfill-mp" id="mp-fill" style="width:100%"></div>
+          <span>💧 <b id="mp">50</b> / <b id="mmp">50</b></span>
+          <span id="mp-pct">100%</span>
+        </div>
+        <div class="hbar" id="xp-bar-box" style="display:none">
+          <div class="hfill-xp" id="xp-fill2" style="width:0%"></div>
+          <span>⭐ Опыт Ур.<b id="lvl2">1</b></span>
+          <span id="xp-pct2">0%</span>
+        </div>
+        <div class="hbar">
+          <div class="hfill-en" id="en-fill" style="width:100%"></div>
+          <span id="en-lbl">⚡ Энергия: 100 / 100</span>
+          <span style="color:#ffcdd2">💀 <b id="kcnt">0</b>/50</span>
+        </div>
+      </div>
+    </div>
+    <div class="sub-strip">
+      <span>⚔️ <b id="atk">—</b> • 🛡️ <b id="def">—</b> • 🔮 <b id="mdef">—</b></span>
+      <span><span id="safe-tag" style="display:none;color:#66bb6a;margin-right:4px">[⛺ Сейф]</span>Этаж: <b id="d" style="color:#ffd54f">0</b></span>
+    </div>
+    <div class="buffbar" id="buffbar"></div>
+    <div id="enemy-box" style="display:none;background:rgba(28,16,20,.92);border-bottom:1px solid #8a3345;padding:5px 9px;font-size:11px"></div>
+  </div>
+  <div class="mid-stage">
+    <div class="loc-pill" id="loc-pill" onclick="tapScene()">🕳️ Край Колодца</div>
+    <div class="hotspot" onclick="tapScene()"></div>
+    <div id="log"></div>
+  </div>
+  <div class="bot-hud">
+    <div class="tmr" id="tmr">⏳ Переход...</div>
+    <div class="belt" id="belt"></div>
+    <div class="kb" id="kb"></div>
+    <div class="nav-bar" id="nav-bar" style="display:none">
+      <div class="nav-btn act" id="nv-well" onclick="navTap('well')"><span>🕳️</span>Колодец</div>
+      <div class="nav-btn" id="nv-market" onclick="navTap('market')"><span>🏪</span>Рынок</div>
+      <div class="nav-btn" id="nv-tavern" onclick="navTap('tavern')"><span>🍺</span>Таверна</div>
+      <div class="nav-btn" id="nv-temple" onclick="navTap('temple')"><span>⛪</span>Храм</div>
+      <div class="nav-btn" id="nv-bag" onclick="openMdl('bag',true)"><span>🎒</span>Герой</div>
+    </div>
+  </div>
+  <div class="popov" id="popov">
+    <div class="popbox">
+      <div style="font-size:24px;margin-bottom:4px">✨🎉✨</div>
+      <div style="font-size:13.5px;color:#f0c76e;font-weight:bold;margin-bottom:6px">УЛУЧШЕНИЕ СНАРЯЖЕНИЯ!</div>
+      <div id="poptxt" style="font-size:12.5px;color:#efe6d5;line-height:1.4;margin-bottom:12px"></div>
+      <button class="up" style="width:100%" onclick="closePop()">Отлично!</button>
+    </div>
+  </div>
+  <div class="popov" id="afkov" onclick="wakeAfk()">
+    <div class="popbox" style="border-color:#64b5f6">
+      <div style="font-size:28px;margin-bottom:6px">💤</div>
+      <div style="font-size:14px;color:#90caf9;font-weight:bold;margin-bottom:6px">РЕЖИМ АФК В БОЮ</div>
+      <div style="font-size:12.5px;color:#efe6d5;line-height:1.4;margin-bottom:12px">Ты пропустил 5 ударов подряд. Бой поставлен на паузу, монстры не атакуют.<br><br><b>Нажми в любое место экрана, чтобы вернуться в бой!</b></div>
+      <button class="pr" style="width:100%">⚔️ Вернуться в бой</button>
+    </div>
+  </div>
+  <div class="popov" id="banov">
+    <div class="popbox" style="border-color:#ef5350">
+      <div style="font-size:28px;margin-bottom:6px">💀⏳</div>
+      <div style="font-size:14px;color:#ef5350;font-weight:bold;margin-bottom:6px">ИСТОЩЕНИЕ ДУШИ (50/50 СМЕРТЕЙ)</div>
+      <div id="bantxt" style="font-size:12.5px;color:#efe6d5;line-height:1.4"></div>
+    </div>
+  </div>
+  <div class="mdl" id="bag">
+    <div class="bh"><b style="font-size:12.5px;color:#e6c57a">⚔️ Персонаж и Инвентарь</b><div><button style="padding:3px 7px;font-size:11px;margin-right:4px" onclick="hardReset()">🔄 Новый</button><button style="padding:4px 8px;font-size:11.5px" onclick="openMdl('bag',false)">✖</button></div></div>
+    <div class="l2wrap">
+      <div class="doll"><div><div style="text-align:center;font-size:10.5px;color:#c9a654;margin-bottom:3px" id="dtitle">Герой</div><div class="dgrid3" id="dslots"></div><div class="dhands" id="dhands"></div></div><div class="dstats" id="dstats"></div></div>
+      <div class="invbox">
+        <div class="tabs"><div class="tab act" id="t-all" onclick="setTab('all')">Все</div><div class="tab" id="t-eq" onclick="setTab('eq')">Вещи</div><div class="tab" id="t-pot" onclick="setTab('pot')">Зелья</div><div class="tab" id="t-res" onclick="setTab('res')">Травы/Ключи</div></div>
+        <div class="igrid" id="igrid"></div>
+        <div class="eq-in">
+          <span>🗡️ <b id="wn">—</b> <span id="wp" style="color:#8a8070"></span></span>
+          <span>🤚 <b id="on">—</b> <span id="op" style="color:#8a8070"></span></span>
+          <span>👕 <b id="an">—</b> <span id="ap" style="color:#8a8070"></span></span>
+          <span>🎽 <b id="bn">—</b> <span id="bp" style="color:#8a8070"></span></span>
+        </div>
+        <div class="ifoot"><span id="icnt">0/30</span><span>💰 <b id="ig">0</b></span></div>
+      </div>
+    </div>
+    <div class="actbar" id="actbar"><span style="color:#8a8070">Нажми на слот экипировки, стат или предмет</span></div>
+  </div>
+  <div class="mdl" id="alch"><div class="bh"><b style="font-size:12.5px;color:#81c784">⚗️ Алхимия (только Гном)</b><button style="padding:4px 8px;font-size:11.5px" onclick="openMdl('alch',false)">✖ Закрыть</button></div><div class="list" id="alch-list"></div></div>
+  <div class="mdl" id="mkt"><div class="bh"><b id="mkt-hdr" style="font-size:12.5px;color:#e2b04a">🏪 Лавка / Рынок</b><button style="padding:4px 8px;font-size:11.5px" onclick="openMdl('mkt',false)">✖ Закрыть</button></div><div class="list" id="mkt-list"></div></div>
+  <div class="mdl" id="trd"><div class="bh"><b style="font-size:12.5px;color:#ba68c8">🧙 Блуждающий торговец</b><button style="padding:4px 8px;font-size:11.5px" onclick="openMdl('trd',false)">✖ Уйти</button></div><div class="list" id="trd-list"></div></div>
+  <div class="mdl" id="alt"><div class="bh"><b id="alt-hdr" style="font-size:12.5px;color:#81c784">⛩️ Алтарь бога</b><button style="padding:4px 8px;font-size:11.5px" onclick="openMdl('alt',false)">✖ Закрыть</button></div><div class="list" id="alt-list"></div></div>
+</div>
+<script>
+try{if(window.Telegram&&window.Telegram.WebApp){window.Telegram.WebApp.ready();window.Telegram.WebApp.expand();}}catch(e){}
+let p, enemies=new Array(), tgtIdx=0, md, curTab='all', hasTrader=false, previewKey=null, busy=false, potCd=0, popQueue=new Array(), pickBeltSlot=null, remBeltSlot=null, isAfk=false, hubLoc='well', altPrayMin=20, mktMode='shop', curBgName='';
+const FALLBACK_BG={
+  well:'radial-gradient(circle at 50% 45%,#282420 0%,#0c0d12 100%)',
+  market:'radial-gradient(circle at 50% 45%,#382c1e 0%,#120f0c 100%)',
+  tavern:'radial-gradient(circle at 50% 45%,#452918 0%,#140b06 100%)',
+  temple:'radial-gradient(circle at 50% 45%,#3d242a 0%,#120c10 100%)',
+  dungeon:'radial-gradient(circle at 50% 45%,#1d222b 0%,#090b0f 100%)',
+  safe:'radial-gradient(circle at 50% 45%,#19332b 0%,#0a1210 100%)',
+  safe2:'radial-gradient(circle at 50% 45%,#1a2a3d 0%,#0a0f17 100%)'
+};
+function setSceneBg(name){
+  if(curBgName===name)return;
+  curBgName=name;
+  const el=document.getElementById('bg-art');
+  if(!el)return;
+  const fb=FALLBACK_BG[name]||FALLBACK_BG.well;
+  const exts=new Array('jpg','png','webp','jpeg');
+  let idx=0;
+  function tryNext(){
+    if(idx>=exts.length){el.style.backgroundImage=fb;return;}
+    const url='img/'+name+'.'+exts.at(idx++);
+    const im=new Image();
+    im.onload=()=>{if(curBgName===name)el.style.backgroundImage='url("'+url+'")';};
+    im.onerror=tryNext;
+    im.src=url;
+  }
+  tryNext();
+}
+let curAvKey='';
+function updateAvatar(rk){
+  if(curAvKey===rk)return;
+  curAvKey=rk;
+  const box=document.getElementById('av-img');
+  if(!box)return;
+  const emo={orc:'🪓',elf:'🏹',dwarf:'🧪'};
+  box.innerHTML='<span style="font-size:26px">'+(emo[rk]||'⚔️')+'</span>';
+  const exts=new Array('jpg','png','webp','jpeg');
+  let idx=0;
+  function tryNext(){
+    if(idx>=exts.length)return;
+    const url='img/'+rk+'.'+exts.at(idx++);
+    const im=new Image();
+    im.onload=()=>{if(curAvKey===rk)box.innerHTML='<img src="'+url+'" style="width:100%;height:100%;object-fit:cover">';};
+    im.onerror=tryNext;
+    im.src=url;
+  }
+  tryNext();
+}
+const ICO={
+  helm:'<svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 13a7 7 0 0 1 14 0v4H5v-4z" fill="#6d5d4b" stroke="#d4af63" stroke-width="1.4"/><path d="M12 6v7M8 13h8" stroke="#e6d2a8" stroke-width="1.3"/></svg>',
+  armor:'<svg viewBox="0 0 24 24" width="22" height="22"><path d="M7 4l5 3 5-3 3 4-3 3v9H7v-9L4 8l3-4z" fill="#5c4d3c" stroke="#e2b04a" stroke-width="1.4"/><path d="M9 9h6v7H9z" fill="#3e3327"/></svg>',
+  gloves:'<svg viewBox="0 0 24 24" width="22" height="22"><path d="M7 10V6h2v4h1V5h2v5h1V6h2v4h1v6a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4v-6z" fill="#6b5642" stroke="#d4af63" stroke-width="1.3"/></svg>',
+  boots:'<svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 4h5v9l4 2v4H7V4h1z" fill="#5e4934" stroke="#d4af63" stroke-width="1.4"/><line x1="7" y1="15" x2="17" y2="15" stroke="#c89d4c"/></svg>',
+  belt:'<svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="9" width="18" height="6" rx="2" fill="#5d4037" stroke="#d4af63" stroke-width="1.4"/><rect x="9" y="8" width="6" height="8" rx="1" fill="#e2b04a" stroke="#3e2723" stroke-width="1"/></svg>',
+  ear:'<svg viewBox="0 0 24 24" width="21" height="21"><path d="M12 4a3 3 0 0 1 3 3c0 2-3 3-3 5" fill="none" stroke="#e2b04a" stroke-width="1.5"/><circle cx="12" cy="15" r="3" fill="#29b6f6" stroke="#fff" stroke-width="1"/></svg>',
+  ring:'<svg viewBox="0 0 24 24" width="21" height="21"><circle cx="12" cy="14" r="5" fill="none" stroke="#e2b04a" stroke-width="2"/><polygon points="12,5 15,9 9,9" fill="#ab47bc" stroke="#fff" stroke-width="0.8"/></svg>',
+  neck:'<svg viewBox="0 0 24 24" width="21" height="21"><path d="M6 5c0 6 12 6 12 0" fill="none" stroke="#d4af63" stroke-width="1.6"/><polygon points="12,10 15,15 12,19 9,15" fill="#ef5350" stroke="#ffd54f" stroke-width="1"/></svg>',
+  gsword:'<svg viewBox="0 0 36 36" width="36" height="36"><defs><linearGradient id="dsb" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#c8bca9"/><stop offset="45%" stop-color="#f5f2eb"/><stop offset="85%" stop-color="#90a4ae"/><stop offset="100%" stop-color="#455a64"/></linearGradient><linearGradient id="dsg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffd54f"/><stop offset="50%" stop-color="#a67c1e"/><stop offset="100%" stop-color="#4e342e"/></linearGradient></defs><path d="M10 21L30 2l4 2-17 22z" fill="url(#dsb)" stroke="#1c1917" stroke-width="1.2"/><path d="M13 21L31 4" stroke="#455a64" stroke-width="1.6"/><path d="M14 14l2-7 3 4 3-5 1 6 3-3-1 6z" fill="#e0d6c3" stroke="#263238" stroke-width="1"/><path d="M7 18l11 11-3 2.5L4.5 21z" fill="url(#dsg)" stroke="#26180a" stroke-width="1.1"/><path d="M9.5 25.5L3.5 31.5" stroke="#5d4037" stroke-width="3.6" stroke-linecap="round"/><circle cx="3" cy="32" r="2.2" fill="#e2b04a" stroke="#26180a" stroke-width="0.9"/></svg>',
+  bow:'<svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 4c8 2 12 8 12 16" fill="none" stroke="#8d6e63" stroke-width="2.2"/><line x1="6" y1="4" x2="18" y2="20" stroke="#e0d6c3" stroke-width="1.1"/><line x1="5" y1="19" x2="19" y2="5" stroke="#d4af63" stroke-width="1.5"/></svg>',
+  quiver:'<svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 9l7-2 2 11-7 2-2-11z" fill="#6d4c41" stroke="#d4af63" stroke-width="1.4"/><line x1="10" y1="9" x2="8" y2="4" stroke="#fff" stroke-width="1.4"/><line x1="13" y1="8" x2="12" y2="3" stroke="#fff" stroke-width="1.4"/><line x1="15" y1="8" x2="16" y2="3" stroke="#fff" stroke-width="1.4"/></svg>',
+  hammer:'<svg viewBox="0 0 24 24" width="22" height="22"><rect x="6" y="4" width="12" height="6" rx="1" fill="#78909c" stroke="#cfd8dc" stroke-width="1.2"/><line x1="12" y1="10" x2="12" y2="21" stroke="#8d6e63" stroke-width="2.5"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 4h12v7c0 5-6 9-6 9s-6-4-6-9V4z" fill="#5d4037" stroke="#d4af63" stroke-width="1.5"/></svg>',
+  pot_hp:'<svg viewBox="0 0 24 24" width="20" height="20"><path d="M10 3h4v3l3 4v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-8l3-4V3z" fill="#c62828" stroke="#ffcdd2" stroke-width="1.3"/></svg>',
+  pot_mp:'<svg viewBox="0 0 24 24" width="20" height="20"><path d="M10 3h4v3l3 4v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-8l3-4V3z" fill="#1565c0" stroke="#bbdefb" stroke-width="1.3"/></svg>',
+  pot_ref:'<svg viewBox="0 0 24 24" width="20" height="20"><path d="M10 3h4v3l3 4v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-8l3-4V3z" fill="#6a1b9a" stroke="#e1bee7" stroke-width="1.3"/><path d="M12 10l3 3-3 5-3-5z" fill="#ffd54f"/></svg>',
+  pot_poi:'<svg viewBox="0 0 24 24" width="20" height="20"><path d="M10 3h4v3l3 4v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-8l3-4V3z" fill="#2e7d32" stroke="#b9f6ca" stroke-width="1.3"/><circle cx="12" cy="14" r="2.2" fill="#00e676"/></svg>',
+  pot_fire:'<svg viewBox="0 0 24 24" width="20" height="20"><path d="M10 3h4v3l3 4v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-8l3-4V3z" fill="#e65100" stroke="#ffe0b2" stroke-width="1.3"/><path d="M12 10c2 2 2 5 0 7-2-2-2-5 0-7z" fill="#ffd54f"/></svg>',
+  pot_god:'<svg viewBox="0 0 24 24" width="20" height="20"><path d="M10 3h4v3l3 4v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-8l3-4V3z" fill="#f9a825" stroke="#fff9c4" stroke-width="1.5"/><circle cx="12" cy="14" r="2.5" fill="#fff"/></svg>',
+  pot_raw:'<svg viewBox="0 0 24 24" width="20" height="20"><path d="M10 3h4v3l3 4v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-8l3-4V3z" fill="#4e342e" stroke="#a1887f" stroke-width="1.3"/></svg>',
+  scr:'<svg viewBox="0 0 24 24" width="20" height="20"><rect x="6" y="4" width="12" height="16" rx="2" fill="#3e3222" stroke="#e2b04a" stroke-width="1.5"/><line x1="9" y1="9" x2="15" y2="9" stroke="#e2b04a"/><line x1="9" y1="13" x2="15" y2="13" stroke="#e2b04a"/></svg>',
+  tp:'<svg viewBox="0 0 24 24" width="20" height="20"><rect x="6" y="4" width="12" height="16" rx="2" fill="#0d47a1" stroke="#4fc3f7" stroke-width="1.5"/><circle cx="12" cy="12" r="3.5" fill="none" stroke="#e1f5fe" stroke-width="1.4"/></svg>',
+  rec:'<svg viewBox="0 0 24 24" width="20" height="20"><rect x="6" y="4" width="12" height="16" rx="2" fill="#1b3320" stroke="#81c784" stroke-width="1.5"/><path d="M9 12l2 2 4-4" fill="none" stroke="#81c784" stroke-width="1.6"/></svg>',
+  shard:'<svg viewBox="0 0 24 24" width="20" height="20"><polygon points="12,3 19,10 12,21 5,10" fill="#8e24aa" stroke="#ea80fc" stroke-width="1.5"/></svg>',
+  key:'<svg viewBox="0 0 24 24" width="20" height="20"><circle cx="8" cy="15" r="4" fill="none" stroke="#ffd54f" stroke-width="2"/><path d="M11 12l8-8M16 7l3 3M14 9l2 2" stroke="#ffd54f" stroke-width="2"/></svg>',
+  h_water:'<svg viewBox="0 0 24 24" width="21" height="21"><path d="M12 3C9 8 7 11 7 14a5 5 0 0 0 10 0c0-3-2-6-5-11z" fill="#0288d1" stroke="#81d4fa" stroke-width="1.4"/></svg>',
+  h_life:'<svg viewBox="0 0 24 24" width="21" height="21"><path d="M12 20V9m0 5c-4 0-6-3-6-6 3 0 6 2 6 6zm0-3c4 0 6-3 6-6-3 0-6 2-6 6z" fill="#2e7d32" stroke="#a5d6a7" stroke-width="1.4"/></svg>',
+  h_wind:'<svg viewBox="0 0 24 24" width="21" height="21"><path d="M5 16c4-8 10-11 15-11-1 6-5 11-12 12l-3 3" fill="#9e9d24" stroke="#fff59d" stroke-width="1.4"/></svg>',
+  h_wheat:'<svg viewBox="0 0 24 24" width="21" height="21"><path d="M8 20L17 4M10 15l-3-2M12 12l-3-2M14 9l-3-2M12 16l3-1M14 13l3-1M16 10l3-1" stroke="#f9a825" stroke-width="2" stroke-linecap="round"/><ellipse cx="17" cy="4" rx="1.5" ry="2.5" transform="rotate(30 17 4)" fill="#ffd54f"/></svg>',
+  h_bblue:'<svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 14v7" stroke="#2e7d32" stroke-width="2"/><circle cx="12" cy="7" r="3.2" fill="#1e88e5"/><circle cx="16.5" cy="10" r="3.2" fill="#2196f3"/><circle cx="14.8" cy="15" r="3.2" fill="#1976d2"/><circle cx="9.2" cy="15" r="3.2" fill="#1976d2"/><circle cx="7.5" cy="10" r="3.2" fill="#2196f3"/><circle cx="12" cy="11" r="2.2" fill="#ffd54f"/><circle cx="15" cy="8" r="0.9" fill="#e1f5fe"/></svg>',
+  h_bred:'<svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 14v7" stroke="#2e7d32" stroke-width="2"/><circle cx="12" cy="7" r="3.2" fill="#e53935"/><circle cx="16.5" cy="10" r="3.2" fill="#f44336"/><circle cx="14.8" cy="15" r="3.2" fill="#c62828"/><circle cx="9.2" cy="15" r="3.2" fill="#c62828"/><circle cx="7.5" cy="10" r="3.2" fill="#f44336"/><circle cx="12" cy="11" r="2.2" fill="#ffd54f"/></svg>',
+  h_mora:'<svg viewBox="0 0 24 24" width="21" height="21"><path d="M10 13h4v6a2 2 0 0 1-4 0v-6z" fill="#d7ccc8"/><path d="M5 13c0-5 14-5 14 0H5z" fill="#8d6e63" stroke="#d7ccc8" stroke-width="1.2"/><circle cx="9" cy="10" r="1" fill="#fff"/><circle cx="14" cy="10" r="1" fill="#fff"/></svg>',
+  h_alc:'<svg viewBox="0 0 24 24" width="20" height="20"><rect x="8" y="6" width="8" height="14" rx="2" fill="#e0f7fa" stroke="#4dd0e1" stroke-width="1.4"/><rect x="10" y="3" width="4" height="3" fill="#8d6e63"/></svg>',
+  h_mint:'<svg viewBox="0 0 24 24" width="21" height="21"><path d="M12 20V8m0 7c-5 0-7-4-6-8 4 0 6 3 6 8zm0-4c5 0 7-4 6-8-4 0-6 3-6 8z" fill="#00897b" stroke="#80cbc4" stroke-width="1.3"/></svg>',
+  h_val:'<svg viewBox="0 0 24 24" width="21" height="21"><path d="M12 21V6M8 10h8M7 14h10M9 6h6" stroke="#ce93d8" stroke-width="2" stroke-linecap="round"/></svg>',
+  h_nettle:'<svg viewBox="0 0 24 24" width="21" height="21"><path d="M12 21V5l-5 4 5 2 5-2-5-4zm-6 9l6 2 6-2" fill="#33691e" stroke="#aed581" stroke-width="1.3"/></svg>',
+  h_cal:'<svg viewBox="0 0 24 24" width="21" height="21"><circle cx="12" cy="11" r="6" fill="#ff8f00" stroke="#ffe082" stroke-width="1.5"/><circle cx="12" cy="11" r="2.2" fill="#5d4037"/><path d="M12 17v4" stroke="#388e3c" stroke-width="2"/></svg>',
+  h_imp:'<svg viewBox="0 0 24 24" width="21" height="21"><path d="M10 14h4v6h-4z" fill="#9e9e9e"/><path d="M4 14c1-7 15-7 16 0H4z" fill="#4a148c" stroke="#ea80fc" stroke-width="1.3"/></svg>',
+  h_wing:'<svg viewBox="0 0 24 24" width="21" height="21"><path d="M5 18C4 9 11 4 19 6c0 7-5 12-14 12z" fill="#ff6f00" stroke="#212121" stroke-width="1.6"/><circle cx="13" cy="10" r="1.5" fill="#fff"/></svg>',
+  h_fbell:'<svg viewBox="0 0 24 24" width="21" height="21"><path d="M7 14c0-5 10-5 10 0l2 3H5l2-3z" fill="#d84315" stroke="#ffd54f" stroke-width="1.4"/><circle cx="12" cy="18" r="2" fill="#ffea00"/></svg>',
+  h_fury:'<svg viewBox="0 0 24 24" width="21" height="21"><path d="M10 14h4v6h-4z" fill="#bcaaa4"/><path d="M5 14c0-6 14-6 14 0H5z" fill="#b71c1c" stroke="#ff8a80" stroke-width="1.4"/></svg>',
+  h_marrow:'<svg viewBox="0 0 24 24" width="21" height="21"><path d="M7 6c-2 0-2 3 0 4l7 7c1 2 4 2 4 0s-2-3-4-4L7 6z" fill="#efebe9" stroke="#ff7043" stroke-width="1.4"/></svg>',
+  h_magma:'<svg viewBox="0 0 24 24" width="21" height="21"><circle cx="12" cy="12" r="7" fill="#bf360c" stroke="#ffab00" stroke-width="1.8"/><path d="M9 12l3-3 3 3-3 3z" fill="#fff59d"/></svg>'
+};
+const GODS={
+  orc:{name:"Паагрио",title:"Богу огня и воинской ярости Паагрио"},
+  elf:{name:"Еве",title:"Богине вод и жизни Еве"},
+  dwarf:{name:"Мафр",title:"Богине земли и богатства Мафр"}
+};
+const DESCENT_LINES=new Array(
+  "Ступени скользкие от вековой сырости. Где-то внизу скребутся когти — монстры уже почуяли живую кровь.",
+  "Воздух становится тяжелее и пахнет ржавым железом. На стенах видны царапины тех, кто пытался ползти обратно.",
+  "Факел едва разгоняет густой мрак. Каждый шаг вниз отрезает путь к солнцу, но здесь стража тебя точно не достанет.",
+  "С потолка капает ледяная вода, эхо разносит каждый шорох на сотни шагов вперёд. Будь начеку.",
+  "Каменная кладка сменяется грубым диким камнем. Ты спускаешься туда, где заканчиваются карты и начинаются легенды.",
+  "Из темноты тянет холодом и старой пылью. Сжимай рукоять крепче — этот ярус никому не дарит пощады."
+);
+const SAFE_SCENES={
+  5:{bg:'safe',title:"⛺ 5 этаж • Каменная пещера",txt:"Тьма отступает: здесь журчит родник, а у древнего Алтаря тлеют угли костра. Монстры сюда не заходят."},
+  10:{bg:'safe2',title:"🌌 10 этаж • Тихий рунический грот",txt:"Свет древних рун на сводах мягко освещает подземное озерцо, а чистая вода смывает усталость."},
+  15:{bg:'safe',title:"🏕️ 15 этаж • Лагерь беглецов",txt:"Старые рваные шатры, погасший очаг и выцарапанные на камне имена тех, кто спускался до тебя."},
+  20:{bg:'safe2',title:"💎 20 этаж • Хрустальный уступ",txt:"Из тёмных скал пробиваются бирюзовые кристаллы, наполняя пещеру холодным серебристым светом."},
+  25:{bg:'safe',title:"🍄 25 этаж • Светящаяся роща",txt:"Гигантские фосфоресцирующие шляпки озаряют своды мягким изумрудным сиянием."},
+  30:{bg:'safe2',title:"🏛️ 30 этаж • Затопленный зал",txt:"Полуразрушенные мраморные колонны уходят в чёрную зеркальную гладь подземного ключа."},
+  35:{bg:'safe',title:"🔥 35 этаж • Разлом гейзеров",txt:"Из трещин в базальте поднимается тёплый пар, согревая продрогшие до костей суставы."},
+  40:{bg:'safe2',title:"🗿 40 этаж • Святилище Стражей",txt:"Две огромные каменные статуи скрестили мечи над Алтарём, не пуская тварей внутрь."},
+  45:{bg:'safe',title:"💧 45 этаж • Зеркальный водопад",txt:"Серебряная лента воды падает с высоты в каменную чашу, заглушая далёкий вой Бездны."},
+  50:{bg:'safe2',title:"⚔️ 50 этаж • Бастион Полусотни",txt:"На стенах висят щиты павших героев, а в центре горит негасимый рунный светильник."},
+  60:{bg:'safe',title:"🔮 60 этаж • Обсидиановый зал",txt:"В чёрном стеклянном полу отражаются искусственные звёзды древних магов Колодца."},
+  70:{bg:'safe2',title:"🌋 70 этаж • Кузница Древних Рун",txt:"Остывшие наковальни и тлеющие угли горна хранят тепло забытых мастеров подземелья."},
+  80:{bg:'safe',title:"❄️ 80 этаж • Ледяной склеп",txt:"Стены скованы вечным голубым льдом, но у Алтаря горит тёплое золотое пламя."},
+  90:{bg:'safe2',title:"👑 90 этаж • Преддверие Трона",txt:"Золотые барельефы и гул древней силы — до дна Колодца осталось всего десять ярусов."},
+  100:{bg:'safe',title:"🌟 100 этаж • Сердце Колодца",txt:"Абсолютная тишина на самом дне мира. Здесь сбываются клятвы тех, кто прошёл через всю Бездну."}
+};
+const Q_PRE=new Array("","Плохой ","Хороший ","Отличный ");
+const Q_PRE_F=new Array("","Плохая ","Хорошая ","Отличная ");
+const Q_PRE_N=new Array("","Плохое ","Хорошее ","Отличное ");
+function build24(bases,gender,baseVal,stepVal,baseReq){
+  const out=new Array();
+  for(let m=0;m<6;m++){
+    for(let q=0;q<4;q++){
+      const idx=m*4+q;
+      let nm=bases.at(m);
+      if(q===0)nm=nm+" худшего качества";
+      else if(gender==='f')nm=Q_PRE_F.at(q)+nm.toLowerCase();
+      else if(gender==='n')nm=Q_PRE_N.at(q)+nm.toLowerCase();
+      else nm=Q_PRE.at(q)+nm.toLowerCase();
+      const req=idx<23?(baseReq+idx*45):0;
+      const stB=m>=2?(m-1):0;
+      out.push({n:nm,v:Math.round(baseVal+idx*stepVal),stB,req});
+    }
+  }
+  return out;
+}
+const BELT_DB=build24(new Array("Тряпичный пояс бомжа","Кожаный пояс ученика","Медный пояс с карманами","Бронзовый пояс алхимика","Железный пояс с пряжками","Закалённый стальной пояс"),'m',4,0.18,210).map((x,i)=>Object.assign(x,{slots:Math.min(8,4+Math.floor(i/4))}));
+const GEAR_DB={
+  orc:{
+    type:'Тяжёлая броня',wic:'gsword',two:true,
+    w:build24(new Array("Деревянный двуручный меч бомжа","Окованный дубовый меч","Медный двуручный клинок","Бронзовый цвайхандер","Железный двуручник с зазубринами","Закалённый стальной цвайхандер"),'m',7,3.4,220),
+    a:build24(new Array("Тряпичная куртка бомжа","Латаная шкура вепря","Медная клёпаная кираса","Бронзовый панцирь","Дырявая железная кираса","Закалённая стальная кираса"),'f',3,1.8,200),
+    helm:build24(new Array("Глиняный горшок бомжа","Кожаный треснувший обод","Медный клёпаный шлем","Бронзовый шлем воина","Железный шлем с заплатками","Закалённый стальной шлем"),'m',1,0.9,180),
+    gloves:build24(new Array("Рваные обмотки бомжа","Грубые кожаные наручи","Медные клёпаные рукавицы","Бронзовые наручи","Железные латные рукавицы","Закалённые стальные рукавицы"),'f',1,0.75,180),
+    boots:build24(new Array("Дырявые обмотки бомжа","Потёртые кожаные сапоги","Медные окованные сапоги","Бронзовые поножи","Железные сапоги с заплатками","Закалённые стальные сапоги"),'m',1,0.75,180),
+    o:{n:"Двуручный хват",ic:'gsword'}
+  },
+  elf:{
+    type:'Лёгкая броня',wic:'bow',two:false,
+    w:build24(new Array("Кривая палка с бечёвкой бомжа","Треснувший тисовый лук","Лук с медными накладками","Бронзовый композитный лук","Железный усиленный лук","Закалённый стальной лук"),'m',6,3.1,220),
+    a:build24(new Array("Дырявый камзол бомжа","Латаный плащ следопыта","Кожаный доспех с медной клёпкой","Бронзовая чешуйчатая куртка","Железная кольчуга с заплатками","Закалённый стальной лёгкий доспех"),'m',2,1.5,200),
+    helm:build24(new Array("Рваный капюшон бомжа","Потёртая кожаная повязка","Медный обод следопыта","Бронзовый шлем ветра","Железный лёгкий шлем","Закалённый стальной венец"),'m',1,0.8,180),
+    gloves:build24(new Array("Тряпичные перчатки бомжа","Потёртые кожаные наручи","Перчатки с медными пластинами","Бронзовые наручи стрелка","Железные клёпаные перчатки","Закалённые стальные наручи"),'f',1,0.65,180),
+    boots:build24(new Array("Дырявые башмаки бомжа","Мягкие сапоги следопыта","Сапоги с медными пряжками","Бронзовые сапоги ветра","Железные лёгкие сапоги","Закалённые стальные сапоги"),'m',1,0.65,180),
+    o:{n:"Потрёпанный колчан",ic:'quiver'}
+  },
+  dwarf:{
+    type:'Тяжёлая броня (магическая)',wic:'hammer',two:false,
+    w:build24(new Array("Ржавый пестик бомжа","Дубовый алхимический молоток","Медный клевец рудокопа","Бронзовый рунный молот","Железный молот с заплатками","Закалённый стальной молот"),'m',3,1.8,220),
+    w_war:build24(new Array("Треснувший топор бомжа","Дубовая секира с железом","Медный боевой топор","Бронзовая секира клана","Железная секира с зазубринами","Закалённая стальная секира"),'f',6,2.5,220),
+    a:build24(new Array("Прожжённый фартук бомжа","Латаная кираса подмастерья","Медная рунная кираса","Бронзовый панцирь алхимика","Железная кираса с заплатками","Закалённая стальная кираса"),'f',5,2.2,200),
+    helm:build24(new Array("Треснувший котелок бомжа","Кожаная шапка рудокопа","Медный шлем подмастерья","Бронзовый шлем алхимика","Железный шлем с заплатками","Закалённый стальной шлем"),'m',2,1.15,180),
+    gloves:build24(new Array("Прожжённые тряпки бомжа","Кожаные рукавицы рудокопа","Медные наручи алхимика","Бронзовые рукавицы","Железные перчатки с заплатками","Закалённые стальные рукавицы"),'f',2,1.0,180),
+    boots:build24(new Array("Рваные башмаки бомжа","Тяжёлые сапоги рудокопа","Медные башмаки гнома","Бронзовые поножи","Железные сапоги с заплатками","Закалённые стальные сапоги"),'m',2,1.0,180),
+    s:build24(new Array("Сбитые гвоздями доски бомжа","Укреплённый дубовый щит","Медный круглый щит","Бронзовый щит клана","Железный щит с заплатками","Закалённый стальной щит"),'m',5,1.9,190),
+    o:{n:"Щит гнома",ic:'shield'}
+  }
+};
+const JEWEL={
+  neck:build24(new Array("Глиняное ожерелье бомжа","Деревянное ожерелье","Медное ожерелье","Бронзовое ожерелье","Железное ожерелье с заплатками","Закалённое стальное ожерелье"),'n',1,1.1,170),
+  ear:build24(new Array("Глиняная серьга бомжа","Деревянная серьга","Медная серьга","Бронзовая серьга","Железная серьга с зазубринами","Закалённая стальная серьга"),'f',1,0.85,170),
+  ring:build24(new Array("Глиняное кольцо бомжа","Деревянное кольцо","Медное кольцо","Бронзовое кольцо","Железное кольцо с заплатками","Закалённое стальное кольцо"),'n',1,0.85,170)
+};
+const RACES={
+  orc:{name:"Орк-воин",str:10,dex:5,wis:5,luk:5,con:10,def:0,g:5,run:0.55,dbl:0.05,short:"Сила 10 • Двуручный меч • Бог: Паагрио",lore:"<b>Преданный командир:</b> Ты прикрывал отход союзного отряда на перевале, но выживший герцог списал поражение на тебя, объявив изменником. Сорвав кандалы, ты ушёл в пустоши — единственный путь, куда не сунутся имперские каратели, ведёт вниз, в пасть Колодца.",pros:"• Статы: <b>Сила 10</b> (урон+HP), Ловк 5, Мудр 5, Удача 5, Вын 10<br>• На 20 ур.: <b>Орк-берсерк</b> или <b>Орк-воин</b> • Покровитель: <b>Паагрио</b><br>• Пассивки L2 (30/60/90 ур.): <i>Toughness, Pa'agrio's Might, Titan's Rage</i>",cons:"• Не умеет срезать травы и варить зелья (доступно только Гномам)",gear:"Деревянный двуручный меч бомжа, тряпичная куртка, пояс бомжа (4 сл.) и глиняная бижутерия."},
+  elf:{name:"Эльф-лучник",str:5,dex:10,wis:5,luk:5,con:10,def:0,g:15,run:0.85,dbl:0.08,short:"Ловкость 10 • Лук и колчан • Богиня: Ева",lore:"<b>Ложно обвинённый хранитель:</b> В священной роще убили посланника короны, а у тела нашли твою стрелу, украденную накануне. Совет старейшин отвернулся от тебя, а людские ищейки шли по следу три недели. Прыжок на первый уступ Колодца стал единственным спасением от петли.",pros:"• Статы: Сила 5 (только HP), <b>Ловк 10</b> (урон+крит+укл), Мудр 5, Удача 5, Вын 10<br>• На 20 ур.: <b>Эльф-отступник</b> или <b>Светлый эльф</b> • Покровитель: <b>Ева</b><br>• Пассивки L2 (30/60/90 ур.): <i>Acrobatic Move, Esprit, Eva's Blessing</i>",cons:"• Не умеет срезать травы и варить зелья (доступно только Гномам)",gear:"Кривая палка бомжа, потрёпанный колчан, дырявый камзол, пояс бомжа (4 сл.) и глиняная бижутерия."},
+  dwarf:{name:"Гном-зельевар",str:5,dex:5,wis:10,luk:5,con:10,def:14,g:25,run:0.6,dbl:0.0,short:"Мудрость 10 • Защита 14 • Богиня: Мафр",lore:"<b>Оклеветанный мастер гильдии:</b> Твой завистливый ученик подмешал яд в эликсир для наместника, а всю вину свалил на твою лабораторию. Гильдия конфисковала кузни и формулы. Схватив походную сумку и ступку, ты спустился в Колодец — здесь твои знания стоят дороже золота.",pros:"• Статы: Сила 5, Ловк 5, <b>Мудр 10</b>, Удача 5, Вын 10, <b>Защита 14</b><br>• Эксклюзив: сбор трав, родник, алхимия (стак до 999) • Покровитель: <b>Мафр</b><br>• Пассивки L2 (30/60/90 ур.): <i>Vitality, Spoil Mastery, Maphr's Blessing</i>",cons:"• Низкий прямой урон оружием",gear:"Ржавый пестик бомжа, сбитые доски, прожжённый фартук, пояс бомжа (4 сл.) и глиняная бижутерия."}
+};
+const RACE_PASSIVES={
+  orc:new Array({lv:30,n:"Toughness (L2)",d:"+15% макс. HP, +3 Ф.Защ"},{lv:60,n:"Pa'agrio's Might (L2)",d:"+12 к атаке, +10% двойного удара"},{lv:90,n:"Titan's Rage (L2)",d:"+25% макс. HP, +20 к атаке, +15% крита"}),
+  elf:new Array({lv:30,n:"Acrobatic Move (L2)",d:"+15% к уклонению и побегу"},{lv:60,n:"Esprit (L2)",d:"+15% к криту, +12% двойного выстрела"},{lv:90,n:"Eva's Blessing (L2)",d:"+20% к уклонению, +20% крита, +18 к атаке"}),
+  dwarf:new Array({lv:30,n:"Vitality (L2)",d:"+20% макс. HP, +6 Ф.Защ и М.Защ"},{lv:60,n:"Spoil Mastery (L2)",d:"+35% золота и дропа"},{lv:90,n:"Maphr's Blessing (L2)",d:"+18 Ф.Защ/М.Защ, +100 маны, +25 к атаке"})
+};
+const PROFS={
+  orc:new Array({id:'bers',name:'Орк-берсерк',desc:'Меньше защиты (-2 Ф.Защ), но +5 к урону и 30% шанс двойного удара.'},{id:'war',name:'Орк-воин',desc:'Сбалансированный боец: +3 к урону, +3 Ф.Защ, +30 HP.'}),
+  elf:new Array({id:'rogue',name:'Эльф-отступник',desc:'Мастер теней: +25% к уклонению и +20% к шансу крита.'},{id:'light',name:'Светлый эльф',desc:'Мастер лука: +4 к силе выстрела и 30% шанс двойного выстрела.'}),
+  dwarf:new Array({id:'alch',name:'Зельевар-алхимик',desc:'Мастер зелий: +5 Ф.Защ, +30 маны, x2 сбор трав, +15% шанс крафта.'},{id:'dwar',name:'Гном-воин',desc:'Одноручная секира и щит (+4 урона, +4 Ф.Защ, +25 HP).'})
+};
+const BOOKS={
+  orc_bers:new Array({id:'b1',n:'Книга: Frenzy / Безумие (L2)',cost:150,desc:'+4 урона, +12% двойного удара'},{id:'b2',n:'Книга: Вихрь клинков (WoW)',cost:260,desc:'+6 урона, +10% крита'},{id:'b3',n:'Книга: Кровожадность (WoW)',cost:380,desc:'Восстанавливает +4 HP при каждом ударе'}),
+  orc_war:new Array({id:'w1',n:'Книга: Глухая оборона (WoW)',cost:150,desc:'+3 Ф.Защ, +30 HP'},{id:'w2',n:'Книга: Владение двуручником (L2)',cost:260,desc:'+5 урона, +2 Ф.Защ'},{id:'w3',n:'Книга: Несокрушимая воля (L2)',cost:380,desc:'+40 HP, +3 М.Защ'}),
+  elf_rogue:new Array({id:'r1',n:'Книга: Шаг сквозь тень (WoW)',cost:150,desc:'+14% к уклонению'},{id:'r2',n:'Книга: Lethal Blow / Смертельный удар (L2)',cost:260,desc:'+18% к шансу крита'},{id:'r3',n:'Книга: Ultimate Evasion (L2)',cost:380,desc:'+12% уклонения, +3 урона'}),
+  elf_light:new Array({id:'l1',n:'Книга: Rapid Shot / Быстрая стрельба (L2)',cost:150,desc:'+16% к двойному выстрелу'},{id:'l2',n:'Книга: Залп / Multi-Shot (WoW)',cost:260,desc:'+6 к урону лука'},{id:'l3',n:'Книга: Выстрел химеры (WoW)',cost:380,desc:'+12% крита, +4 к урону'}),
+  dwarf_alch:new Array({id:'a1',n:'Книга: Arcane Shield / Маг. щит (L2)',cost:150,desc:'+5 Ф.Защ, +5 М.Защ'},{id:'a2',n:'Книга: Мастерство зелий (WoW)',cost:260,desc:'Зелья лечат на +20 HP сильнее'},{id:'a3',n:'Книга: Поток маны (WoW)',cost:380,desc:'+40 к макс. мане'}),
+  dwarf_dwar:new Array({id:'d1',n:'Книга: Удар щитом (WoW)',cost:150,desc:'+5 к урону, +3 Ф.Защ'},{id:'d2',n:'Книга: Мастерство топора и щита (L2)',cost:260,desc:'+5 Ф.Защ, +35 HP'},{id:'d3',n:'Книга: Каменная кожа (L2)',cost:380,desc:'+5 Ф.Защ, +5 М.Защ'})
+};
+const MONS=new Array(
+  {n:"Пещерная крыса",h:42,a:8,mag:false,e:3,m:1,sp:'none',role:'war'},{n:"Гоблин-разбойник",h:52,a:10,mag:false,e:3,m:1,sp:'heavy',role:'war'},
+  {n:"Гоблин-шаман",h:46,a:10,mag:true,e:4,m:1,sp:'mag',role:'heal'},{n:"Паук-прядильщик",h:58,a:12,mag:false,e:4,m:2,sp:'poison',role:'war'},
+  {n:"Гоблин-лучник",h:48,a:14,mag:false,e:4,m:2,sp:'none',role:'rng'},{n:"Скелет-аколит",h:60,a:14,mag:true,e:5,m:3,sp:'mag',role:'heal'},
+  {n:"Скелет-воин",h:78,a:16,mag:false,e:5,m:4,sp:'heavy',role:'war'},{n:"Скелет-лучник",h:64,a:19,mag:false,e:5,m:5,sp:'none',role:'rng'},
+  {n:"Гоблин-маг",h:72,a:19,mag:true,e:6,m:6,sp:'mag',role:'mag'},{n:"Ядовитый паук-плевун",h:88,a:21,mag:true,e:6,m:8,sp:'poison',role:'rng'},
+  {n:"Скелет-маг",h:102,a:25,mag:true,e:7,m:11,sp:'mag',role:'mag'},{n:"Гоблин-берсерк",h:125,a:28,mag:false,e:8,m:14,sp:'rage',role:'war'},
+  {n:"Скелет-маг 3-го уровня",h:145,a:12,mag:true,e:9,m:14,sp:'firebolt',role:'mag',mp:60},
+  {n:"Костяной страж",h:165,a:33,mag:false,e:9,m:18,sp:'heavy',role:'war'},{n:"Паук-охотник Бездны",h:190,a:40,mag:false,e:10,m:25,sp:'poison',role:'rng'},
+  {n:"Тёмный лич-лекарь",h:220,a:44,mag:true,e:12,m:33,sp:'mag',role:'heal'},{n:"Страж Колодца",h:295,a:52,mag:false,e:14,m:42,sp:'rage',role:'war'}
+);
+const BOSSES=new Array("Вожак стаи гоблинов","Костяной командир","Матка пещерных пауков","Гоблин-архимаг","Древний скелет-рыцарь","Хранитель яруса Колодца");
+const CHEST_TIERS=new Array(
+  {id:'copper',n:'Медный сундук',kn:'Медный ключ',kch:0.90,w:40,g:80,scr:4,sh:1,rare:0.15},
+  {id:'bronze',n:'Бронзовый сундук',kn:'Бронзовый ключ',kch:0.70,w:28,g:160,scr:6,sh:2,rare:0.25},
+  {id:'silver',n:'Серебряный сундук',kn:'Серебряный ключ',kch:0.50,w:17,g:300,scr:8,sh:3,rare:0.40},
+  {id:'gold',n:'Золотой сундук',kn:'Золотой ключ',kch:0.30,w:10,g:550,scr:10,sh:4,rare:0.60},
+  {id:'mithril',n:'Мифриловый сундук',kn:'Мифриловый ключ',kch:0.10,w:5,g:1000,scr:14,sh:6,rare:0.85}
+);
+const HERB_META={
+  water:{n:'Водоцвет',ic:'h_water',pr:6},life:{n:'Живолист',ic:'h_life',pr:6},wind:{n:'Ветроцвет',ic:'h_wind',pr:6},
+  rwater:{n:'Родниковая вода',ic:'h_water',pr:4},wheat:{n:'Пшеница',ic:'h_wheat',pr:9},bblue:{n:'Голубой горноцвет',ic:'h_bblue',pr:12},
+  alc:{n:'Спирт',ic:'h_alc',pr:10},mint:{n:'Мята',ic:'h_mint',pr:9},val:{n:'Валериана',ic:'h_val',pr:11},
+  nettle:{n:'Крапива',ic:'h_nettle',pr:14},cal:{n:'Календула',ic:'h_cal',pr:14},imp:{n:'Бесовский гриб',ic:'h_imp',pr:16},
+  wing:{n:'Крыло бабочки-монарха',ic:'h_wing',pr:18},bred:{n:'Красный горноцвет',ic:'h_bred',pr:35},mora:{n:'Мора тапинелла',ic:'h_mora',pr:35},
+  magma:{n:'Сгусток магмы',ic:'h_magma',pr:22},fbell:{n:'Огненный колокольчик',ic:'h_fbell',pr:40},fury:{n:'Лютый гриб',ic:'h_fury',pr:40},
+  marrow:{n:'Костный мозг',ic:'h_marrow',pr:45}
+};
+const ALTAR_BUFFS={
+  str:{n:"Дар Силы (+10 Силы)",short:"💪 +10 Силы"},
+  dex:{n:"Дар Ловкости (+10 Ловк)",short:"🏹 +10 Ловк"},
+  def:{n:"Дар Защиты (+10 Защ)",short:"🛡️ +10 Защ"},
+  luk:{n:"Дар Удачи (+3 Удачи)",short:"🍀 +3 Удачи"}
+};
+const RECIPES=new Array(
+  {id:'hp1',lv:1,n:'Зелье лечения I ур.',tag:'Леч I',ic:'pot_hp',type:'hp',val:30,mp:15,ch:75,ing:{water:1,life:1},txt:'1 Водоцвет + 1 Живолист + 15💧 -> +30 HP'},
+  {id:'mp1',lv:1,n:'Зелье маны I ур.',tag:'Мана I',ic:'pot_mp',type:'mp',val:25,mp:15,ch:75,ing:{wind:1,water:1},txt:'1 Ветроцвет + 1 Водоцвет + 15💧 -> +25 💧'},
+  {id:'poi',lv:1,n:'Боевой яд',tag:'Яд',ic:'pot_poi',type:'poi',val:8,mp:20,ch:70,ing:{rwater:1,nettle:1,cal:2,imp:1,wing:1},txt:'Вода + Крапива + 2 Календулы + Бес.гриб + Крыло (20с тик, качество от ур. алхимии)'},
+  {id:'ref',lv:1,n:'Зелье отражения (60%)',tag:'Отраж',ic:'pot_ref',type:'ref',val:60,mp:25,ch:65,ing:{bred:1,mora:1},txt:'Красный горноцвет + Мора тапинелла -> 60% возврат урона на 1 бой'},
+  {id:'fire',lv:1,n:'Зелье защиты от огня',tag:'Огонь',ic:'pot_fire',type:'fire',val:30,mp:20,ch:70,ing:{magma:1},needRaw:1,txt:'Грубое зелье + Сгусток магмы -> 30% защита от огня и 15% срез Огн. колокольчика (1 ч.)'},
+  {id:'hp2',lv:2,n:'Зелье лечения II ур.',tag:'Леч II',ic:'pot_hp',type:'hp2',val:70,mp:25,ch:60,ing:{wheat:1,bblue:1},txt:'Пшеница + Голубой горноцвет + 25💧 -> +70 HP и +20 макс. HP на 2 мин.'},
+  {id:'mp2',lv:2,n:'Зелье маны II ур.',tag:'Мана II',ic:'pot_mp',type:'mp2',val:65,mp:25,ch:60,ing:{alc:1,mint:2,val:1},txt:'Спирт + 2 Мяты + Валериана + 25💧 -> +65 💧 и +20 макс. MP на 2 мин.'},
+  {id:'god',lv:2,n:'Эликсир возвышения (+5 статов)',tag:'Эликс',ic:'pot_god',type:'god',val:5,mp:35,ch:55,ing:{fbell:2,fury:1,marrow:1},txt:'2 Огн. колокольчика + Лютый гриб + Костный мозг -> +5 ко всем статам на 1 ч.'}
+);
+const SAVE_KEY='kolodec_save_v2';
+const THIEF_POOL_KEY='kolodec_thief_pool_v1';
+function getThiefPool(){try{return parseInt(localStorage.getItem(THIEF_POOL_KEY)||'0',10)||0;}catch(e){return 0;}}
+function setThiefPool(v){try{localStorage.setItem(THIEF_POOL_KEY,String(Math.max(0,Math.floor(v))));}catch(e){}}
+function showPop(oldN,newN){
+  popQueue.push("Поздравляю! Улучшено:<br><b style='color:#bdbdbd'>"+oldN+"</b><br>⬇️<br><b style='color:#81c784;font-size:13.5px'>"+newN+"</b>");
+  if(popQueue.length===1){
+    document.getElementById('poptxt').innerHTML=popQueue.at(0);
+    document.getElementById('popov').style.display='flex';
+  }
+}
+function closePop(){
+  popQueue.shift();
+  if(popQueue.length>0)document.getElementById('poptxt').innerHTML=popQueue.at(0);
+  else document.getElementById('popov').style.display='none';
+}
+function doWait(sec,txt,fn){
+  if(busy)return; busy=true; btn();
+  const el=document.getElementById('tmr'); el.style.display='block';
+  let left=sec; el.innerText='⏳ '+txt+' ('+left+' сек.)';
+  const iv=setInterval(()=>{
+    left--;
+    if(left>0)el.innerText='⏳ '+txt+' ('+left+' сек.)';
+    else{clearInterval(iv);el.style.display='none';busy=false;fn();}
+  },1000);
+}
+function startPotCd(){
+  potCd=3; renderBelt(); btn();
+  const iv=setInterval(()=>{
+    potCd--;
+    if(potCd<=0){potCd=0;clearInterval(iv);}
+    renderBelt(); btn();
+  },1000);
+}
+function potCap(){return(p&&p.rkey=='dwarf')?999:10;}
+function addPot(obj,cnt){
+  if(!Array.isArray(p.pots))p.pots=new Array();
+  const cap=potCap(); let left=cnt||1;
+  for(let i=0;i<p.pots.length&&left>0;i++){
+    const pt=p.pots.at(i);
+    if(pt.n===obj.n&&pt.type===obj.type&&pt.val===obj.val&&(pt.cnt||1)<cap){
+      const add=Math.min(cap-(pt.cnt||1),left);
+      pt.cnt=(pt.cnt||1)+add; left-=add;
+    }
+  }
+  while(left>0&&p.pots.length<12){
+    const add=Math.min(cap,left);
+    p.pots.push(Object.assign({},obj,{cnt:add})); left-=add;
+  }
+  return left===0;
+}
+function addInv(obj,cnt){
+  let left=cnt||1;
+  for(let i=0;i<p.inv.length&&left>0;i++){
+    const it=p.inv.at(i);
+    if(it.kind===obj.kind&&it.n===obj.n&&it.sub===obj.sub&&it.id===obj.id&&it.tid===obj.tid&&!!it.bless===!!obj.bless&&(it.cnt||1)<99){
+      const add=Math.min(99-(it.cnt||1),left);
+      it.cnt=(it.cnt||1)+add; left-=add;
+    }
+  }
+  while(left>0&&p.inv.length<30){
+    const add=Math.min(99,left);
+    p.inv.push(Object.assign({},obj,{cnt:add})); left-=add;
+  }
+  return left===0;
+}
+function getSlotList(sk){
+  if(sk=='w')return(p.rkey=='dwarf'&&p.wWar)?GEAR_DB.dwarf.w_war:GEAR_DB[p.rkey].w;
+  if(sk=='s')return GEAR_DB.dwarf.s;
+  if(sk=='belt')return BELT_DB;
+  if(sk=='a'||sk=='helm'||sk=='gloves'||sk=='boots')return GEAR_DB[p.rkey][sk];
+  return JEWEL[sk];
+}
+function ensureEq(){
+  if(!p.eq){
+    p.eq={
+      w:{t:0,h:0,p:0},s:{t:0,h:0,p:0},belt:{t:0,h:0,p:0},
+      a:{t:0,h:0,p:0},helm:{t:0,h:0,p:0},
+      gloves:{t:0,h:0,p:0},boots:{t:0,h:0,p:0},
+      neck:{t:0,h:0,p:0},ear:{t:0,h:0,p:0},ring:{t:0,h:0,p:0}
+    };
+  }
+  new Array('w','s','belt','a','helm','gloves','boots','neck','ear','ring').forEach(k=>{if(!p.eq[k])p.eq[k]={t:0,h:0,p:0};});
+}
+function addSlotExp(sk,pts){
+  if(sk=='s'&&p.rkey!='dwarf')return false;
+  ensureEq();
+  const lst=getSlotList(sk), sl=p.eq[sk];
+  if(sl.t>=lst.length-1)return false;
+  sl.h+=pts;
+  let upg=false;
+  while(sl.t<lst.length-1&&lst.at(sl.t).req>0&&sl.h>=lst.at(sl.t).req){
+    const oldN=lst.at(sl.t).n;
+    sl.h-=lst.at(sl.t).req; sl.t++; upg=true;
+    const newN=lst.at(sl.t).n;
+    msg("✨ <b>Улучшено:</b> "+oldN+" ➔ <b>"+newN+"</b>!",0,'sf');
+    showPop(oldN,newN);
+  }
+  if(upg)recalcPools(false);
+  return upg;
+}
+function todayStr(){
+  const d=new Date();
+  return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+}
+function checkKarmaLock(){
+  if(!p)return false;
+  ensureStats();
+  const now=Date.now();
+  if(p.banUntil&&now<p.banUntil){
+    const leftSec=Math.ceil((p.banUntil-now)/1000);
+    const mm=Math.floor(leftSec/60), ss=String(leftSec%60).padStart(2,'0');
+    document.getElementById('bantxt').innerHTML="Ты погиб <b>50 раз за день</b>. Твоя душа восстанавливает силы.<br><br>Возвращение в Колодец через: <b style='font-size:16px;color:#ffd54f'>"+mm+":"+ss+"</b>";
+    document.getElementById('banov').style.display='flex';
+    return true;
+  }
+  if(p.banUntil&&now>=p.banUntil){
+    p.banUntil=0; p.deathsToday=0; p.deathDay=todayStr();
+    document.getElementById('banov').style.display='none';
+    saveGame();
+  }
+  return false;
+}
+function wakeAfk(){
+  if(!isAfk)return;
+  isAfk=false;
+  if(p)p.idleHits=0;
+  document.getElementById('afkov').style.display='none';
+  msg("⚔️ Ты вернулся в игру — бой продолжается!",0,'sf');
+  ui(); btn();
+}
+document.addEventListener('pointerdown',()=>{if(isAfk)wakeAfk();},true);
+function ensureStats(){
+  ensureEq();
+  const r=RACES[p.rkey]||RACES.orc;
+  if(!p.st){
+    p.st={str:r.str,dex:r.dex,wis:r.wis,luk:r.luk,con:r.con,def:r.def};
+    let earned=0;
+    for(let l=2;l<=p.lvl;l++)earned+=(l%20===0?10:5);
+    p.pts=earned;
+  }
+  if(typeof p.pts!=='number')p.pts=0;
+  if(typeof p.bHp!=='number')p.bHp=0;
+  if(typeof p.bMp!=='number')p.bMp=0;
+  if(!p.pray)p.pray=null;
+  if(!p.buffs||typeof p.buffs!=='object')p.buffs={};
+  if(typeof p.en!=='number')p.en=100;
+  if(typeof p.enTs!=='number')p.enTs=Date.now();
+  if(typeof p.alchExp!=='number')p.alchExp=0;
+  if(typeof p.alchLv!=='number')p.alchLv=1;
+  if(!Array.isArray(p.belt)||p.belt.length!==8)p.belt=new Array(null,null,null,null,null,null,null,null);
+  if(!p.herbs||typeof p.herbs!=='object')p.herbs={};
+  Object.keys(HERB_META).forEach(k=>{if(typeof p.herbs[k]!=='number')p.herbs[k]=0;});
+  const td=todayStr();
+  if(p.deathDay!==td){p.deathDay=td;p.deathsToday=0;}
+  if(typeof p.deathsToday!=='number')p.deathsToday=0;
+  if(typeof p.banUntil!=='number')p.banUntil=0;
+  if(typeof p.idleHits!=='number')p.idleHits=0;
+}
+function updateClock(){
+  const now=new Date(), hh=String(now.getHours()).padStart(2,'0'), mm=String(now.getMinutes()).padStart(2,'0');
+  const el=document.getElementById('clock');
+  if(el)el.innerText='🕒 '+hh+':'+mm;
+}
+let mpTickSec=0;
+function tickSecond(){
+  updateClock();
+  if(!p||md=='race')return;
+  ensureStats();
+  if(checkKarmaLock())return;
+  if(isAfk)return;
+  const now=Date.now();
+  let changed=false;
+  if(md=='ex'&&p.hp<p.mhp){
+    p._hpT=(p._hpT||0)+1;
+    if(p._hpT>=5){p._hpT=0;p.hp=Math.min(p.mhp,p.hp+2+Math.floor(effStat('con')/5));}
+  }else p._hpT=0;
+  if(p.rkey=='dwarf'){
+    if(p.en<100){
+      const gained=Math.floor((now-p.enTs)/120000);
+      if(gained>0){p.en=Math.min(100,p.en+gained);p.enTs+=gained*120000;changed=true;}
+    }else p.enTs=now;
+    mpTickSec++;
+    if(mpTickSec>=5){
+      mpTickSec=0;
+      if(p.mp<p.mmp){p.mp=Math.min(p.mmp,p.mp+2+Math.floor(effStat('wis')/5));changed=true;}
+    }
+  }
+  if(p.pray&&now>=p.pray.end){
+    const bType=p.pray.type;
+    const gInfo=GODS[p.rkey]||GODS.orc;
+    p.pray=null; p.buffs.altar={type:bType,rem:3600}; changed=true;
+    msg("✨ <b>"+gInfo.name+" услышал твою молитву!</b> Получено: <b>"+ALTAR_BUFFS[bType].n+"</b> на 1 час (таймер идёт только в игре)!",0,'sf');
+  }
+  new Array('altar','hp2','mp2','fire','god').forEach(bk=>{
+    if(p.buffs[bk]&&p.buffs[bk].rem>0){
+      p.buffs[bk].rem--;
+      if(p.buffs[bk].rem<=0){
+        delete p.buffs[bk]; changed=true;
+        const bNames={altar:'благословения бога',hp2:'зелья лечения II ур.',mp2:'зелья маны II ур.',fire:'зелья защиты от огня',god:'эликсира возвышения'};
+        msg("🕯️ Время действия <b>"+bNames[bk]+"</b> истекло.");
+      }
+    }
+  });
+  if(changed)recalcPools(false);
+  saveGame(); ui();
+}
+setInterval(tickSecond,1000);
+window.addEventListener('beforeunload',()=>saveGame());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame();});
+function cleanName(v){
+  let s=(v||'').replace(/[^a-zA-Zа-яА-ЯёЁ\s-]/g,'').replace(/\s+/g,' ').trim();
+  if(s.length>16)s=s.slice(0,16).trim();
+  return s?s.charAt(0).toUpperCase()+s.slice(1):'';
+}
+function gearStatBonus(){
+  ensureEq();
+  const slots=p.rkey=='dwarf'?new Array('w','s','belt','a','helm','gloves','boots','neck','ear','ring'):new Array('w','belt','a','helm','gloves','boots','neck','ear','ring');
+  let b=0;
+  slots.forEach(sk=>{b+=(curIt(sk).stB||0);});
+  return b;
+}
+function armor6Count(){
+  ensureEq();
+  const slots=p.rkey=='dwarf'?new Array('a','helm','gloves','boots','s','belt'):new Array('a','helm','gloves','boots','belt');
+  let c=0;
+  slots.forEach(sk=>{if((p.eq[sk].p||0)>=6)c++;});
+  return c;
+}
+function effStat(k){
+  ensureStats();
+  let v=(p.st[k]||0)+gearStatBonus();
+  if(p.buffs.god&&p.buffs.god.rem>0)v+=5;
+  if(p.buffs.altar&&p.buffs.altar.rem>0){
+    if(k=='str'&&p.buffs.altar.type=='str')v+=10;
+    if(k=='dex'&&p.buffs.altar.type=='dex')v+=10;
+    if(k=='luk'&&p.buffs.altar.type=='luk')v+=3;
+  }
+  return v;
+}
+function recalcPools(healFull){
+  ensureStats();
+  const a6=armor6Count();
+  let hp=(effStat('con')*10)+(effStat('str')*10)+((p.lvl-1)*10)+(p.bHp||0);
+  if(p.buffs.hp2&&p.buffs.hp2.rem>0)hp+=20;
+  if(p.rkey=='orc')hp+=a6*60;
+  if(p.rkey=='orc'&&p.lvl>=30)hp=Math.floor(hp*1.15);
+  if(p.rkey=='orc'&&p.lvl>=90)hp=Math.floor(hp*1.25);
+  if(p.rkey=='dwarf'&&p.lvl>=30)hp=Math.floor(hp*1.20);
+  p.mhp=hp;
+  if(healFull||p.hp>p.mhp)p.hp=p.mhp;
+  let mp=(effStat('wis')*10)+(p.bMp||0);
+  if(p.buffs.mp2&&p.buffs.mp2.rem>0)mp+=20;
+  if(p.rkey=='dwarf')mp+=a6*40;
+  if(p.rkey=='dwarf'&&p.lvl>=90)mp+=100;
+  p.mmp=mp;
+  if(healFull||p.mp>p.mmp)p.mp=p.mmp;
+}
+function saveGame(){
+  if(!p||md=='race')return;
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify({p,hasTrader}));}catch(e){}
+}
+function loadGame(){
+  try{
+    const raw=localStorage.getItem(SAVE_KEY); if(!raw)return false;
+    const s=JSON.parse(raw); if(!s||!s.p)return false;
+    p=s.p; hasTrader=!!s.hasTrader;
+    if(Array.isArray(p.pots)){const oldP=p.pots;p.pots=new Array();oldP.forEach(x=>addPot(x,x.cnt||1));}else p.pots=new Array();
+    if(typeof p.maxD!=='number')p.maxD=p.d||0;
+    if(!p.flData)p.flData={main:0,side:0,branch:null,boss:false,steps:0,looted:{},chestTier:null,chestOpened:false,thief:null};
+    if(Array.isArray(p.inv)){const old=p.inv;p.inv=new Array();old.forEach(x=>addInv(x,x.cnt||1));}else p.inv=new Array();
+    ensureStats();
+    recalcPools(false);
+    enemies=new Array(); tgtIdx=0; md='ex'; return true;
+  }catch(e){return false;}
+}
+function hardReset(){
+  if(confirm('Удалить текущего героя и начать заново с выбора расы?')){
+    try{localStorage.removeItem(SAVE_KEY);}catch(e){}
+    init(true);
+  }
+}
+function reqExpFor(lvl){if(lvl==1)return 300;if(lvl==2)return 700;if(lvl==3)return 1500;let req=1500;for(let l=4;l<=lvl;l++)req=req*2+(l-2)*100;return req;}
+function isSafe(fl){if(fl<=0)return true;if(fl<=50)return fl%5===0;return fl%10===0;}
+function navTap(loc){
+  if(!p||md=='race'||busy)return;
+  if(p.d!==0){
+    msg("ℹ️ Чтобы перейти в <b>Таверну, Храм или на Рынок</b>, сначала вернись на 0-й этаж Свитком телепорта.");
+    return;
+  }
+  hubLoc=loc;
+  ui(); btn();
+}
+function tapScene(){
+  if(!p||md!='ex'||busy)return;
+  if(p.d===0){
+    if(hubLoc=='well'){p.hp=p.mhp;p.mp=p.mmp;saveGame();ui();alert('⛺ Ты присел у костра беглецов и полностью восстановил здоровье и ману!');}
+    else if(hubLoc=='market')openMarketMode('market');
+    else if(hubLoc=='tavern')talkInnkeeper();
+    else if(hubLoc=='temple')openMdl('alt',true);
+  }else if(isSafe(p.d)){
+    openMdl('alt',true);
+  }
+}
+function openMarketMode(mode){
+  mktMode=mode||'shop';
+  openMdl('mkt',true);
+}
+function talkInnkeeper(){
+  const lines=new Array(
+    "«Слышал? На 6-м этаже завёлся шустрый Гоблин-воришка — срезает 5% золота и драпает. Но если поймаешь его до смерти Мини-босса, вернёшь всё до монетки!»",
+    "«В Храме Изгнанников молитва твоему богу длится целый час, зато не нужно спускаться в подземелье. А внизу у Алтарей боги отвечают за 20 минут.»",
+    "«Скоро у меня появятся настоящие поручения для беглецов вроде тебя — зачистка ярусов и поиск реликвий. Заглядывай почаще!»"
+  );
+  document.getElementById('alt-hdr').innerText='🍺 Таверна «Усталый беглец»';
+  document.getElementById('alt-list').innerHTML='<div class="rcard"><b>🧔 Трактирщик протирает кружку:</b><br><br>'+lines.at(Math.floor(Math.random()*lines.length))+'</div><button class="gr" onclick="p.hp=p.mhp;p.mp=p.mmp;saveGame();ui();openMdl(\'alt\',false)">🍲 Поесть горячей похлёбки (восстановить HP и MP)</button>';
+  document.getElementById('alt').style.display='flex';
+}
+function init(forceNew){
+  new Array('bag','alch','mkt','trd','alt','popov','afkov','banov').forEach(x=>document.getElementById(x).style.display='none');
+  document.getElementById('log').innerHTML=''; busy=false; potCd=0; popQueue=new Array(); enemies=new Array(); tgtIdx=0; pickBeltSlot=null; remBeltSlot=null; isAfk=false; hubLoc='well';
+  updateClock();
+  if(!forceNew&&loadGame()){
+    checkKarmaLock();
+    msg("💾 <b>Прогресс загружен!</b> Этаж <b>"+p.d+"</b>."+(p.pts>0?" Есть <b>"+p.pts+" очков статов</b>!":""));
+    ui(); renderBelt(); btn(); return;
+  }
+  p={name:'',rkey:'orc',race:"Выбор...",prof:null,profId:null,d:0,maxD:0,flData:{main:0,side:0,branch:null,boss:false,steps:0,looted:{},chestTier:null,chestOpened:false,thief:null},st:{str:5,dex:5,wis:5,luk:5,con:10,def:0},pts:0,bHp:0,bMp:0,pray:null,buffs:{},en:100,enTs:Date.now(),alchExp:0,alchLv:1,eq:null,belt:new Array(null,null,null,null,null,null,null,null),hp:150,mhp:150,mp:50,mmp:50,batk:0,bdef:0,bmdef:0,wWar:false,pots:new Array(),inv:new Array(),herbs:{},rec:new Array('hp1'),books:new Array(),potBonus:0,vamp:0,run:0.6,crit:0.05,dodge:0.05,dbl:0,lvl:1,exp:0,nexp:300,deathDay:todayStr(),deathsToday:0,banUntil:0,idleHits:0};
+  ensureStats();
+  md='race'; hasTrader=false; previewKey=null;
+  msg("⛓️ <b>Приговорённые к Бездне:</b> На границе Империи есть место хуже плахи — бездонный <b>Колодец</b>. Сюда бегут те, за чью голову назначена награда. Сзади — арбалеты королевских егерей, впереди — сырая тьма, где стража тебя не достанет.");
+  msg("📘 <i>Подсказка: сбор трав и алхимия доступны только <b>Гному-зельевару</b>. Спуск глубже открывается только после победы над <b>Мини-боссом этажа</b>!</i>");
+  msg("Выбери свою расу ниже, чтобы узнать причину изгнания и ввести имя героя:");
+  ui(); renderBelt(); btn();
+}
+function showRaceInfo(k){
+  previewKey=k; const r=RACES[k];
+  document.getElementById('log').innerHTML='<div class="rcard"><b style="font-size:14px;color:#f0c76e">'+r.name+'</b><div style="margin:5px 0;color:#d6ccb8">'+r.lore+'</div><div style="color:#81c784;margin-bottom:4px"><b>Характеристики и пассивки:</b><br>'+r.pros+'</div><div style="color:#e57373;margin-bottom:4px"><b>Слабости:</b><br>'+r.cons+'</div><div style="color:#b8ae9e;font-size:11px;margin-bottom:8px"><b>Комплект беглеца:</b> '+r.gear+'</div><div style="border-top:1px solid #3a332a;padding-top:7px"><div style="font-size:11px;color:#e2b04a;margin-bottom:4px">✍️ Введи имя героя (только буквы, 3–16 симв., 1 раз за игру):</div><input id="hero-name" type="text" maxlength="16" placeholder="Например: Гром" oninput="this.value=this.value.replace(/[^a-zA-Zа-яА-ЯёЁ\\s-]/g,\'\')" style="width:100%;box-sizing:border-box;background:#0e0d0c;border:1px solid #7d6338;color:#f0c76e;padding:6px 8px;border-radius:4px;font-size:13px"></div></div>';
+  ui(); btn();
+}
+function pickRace(k){
+  const inp=document.getElementById('hero-name');
+  const nm=cleanName(inp?inp.value:'');
+  if(nm.length<3){alert('Введи имя персонажа от 3 до 16 букв (без цифр)!');return;}
+  const r=RACES[k]; previewKey=null; p.name=nm; p.rkey=k; p.race=r.name;
+  p.st={str:r.str,dex:r.dex,wis:r.wis,luk:r.luk,con:r.con,def:r.def};
+  p.pts=0; p.bHp=0; p.bMp=0; p.pray=null; p.buffs={}; p.en=100; p.enTs=Date.now(); p.alchExp=0; p.alchLv=1;
+  p.eq=null; ensureStats(); p.g=r.g; p.run=r.run; p.dbl=r.dbl;
+  recalcPools(true);
+  p.pots=new Array(); addPot({n:"Зелье лечения I ур.",tag:"Леч I",ic:"pot_hp",type:'hp',val:30},3);
+  p.belt.splice(0,1,{n:"Зелье лечения I ур.",type:'hp',val:30});
+  md='ex'; hubLoc='well'; document.getElementById('log').innerHTML='';
+  msg(p.name+' ('+r.name+')',1); msg(r.lore);
+  msg("В сумке <b>3 зелья лечения</b> (уже закреплены на 1-й слот пояса). Жми <b>«Спуститься на 1 этаж»</b> или загляни в <b>Храм / Таверну / Рынок</b>.");
+  saveGame(); ui(); renderBelt(); btn();
+}
+function msg(t,u,cls){const b=document.getElementById('log'),d=document.createElement('div');d.className='m'+(u?' p':'')+(cls?' '+cls:'');d.innerHTML=t;b.appendChild(d);b.scrollTop=b.scrollHeight;}
+function curIt(sk){ensureEq();return getSlotList(sk).at(p.eq[sk].t);}
+function wEnchAtk(pl){if(pl<=0)return 0;return pl<=6?(pl*5):(30+(pl-6)*7);}
+function getAtk(){
+  ensureStats();
+  const wp=p.eq.w.p||0;
+  const statDmg=(p.rkey=='elf')?(effStat('dex')*2):(effStat('str')*2);
+  let a=curIt('w').v+wEnchAtk(wp)+p.batk+statDmg;
+  if(p.rkey=='orc'&&p.lvl>=60)a+=12;
+  if(p.rkey=='orc'&&p.lvl>=90)a+=20;
+  if(p.rkey=='elf'&&p.lvl>=90)a+=18;
+  if(p.rkey=='dwarf'&&p.lvl>=90)a+=25;
+  return a;
+}
+function getDef(){
+  ensureStats();
+  const buffDef=(p.buffs.altar&&p.buffs.altar.rem>0&&p.buffs.altar.type=='def')?10:0;
+  const armorSum=curIt('a').v+(p.eq.a.p*2)+curIt('helm').v+(p.eq.helm.p*2)+curIt('gloves').v+(p.eq.gloves.p*2)+curIt('boots').v+(p.eq.boots.p*2)+curIt('belt').v+(p.eq.belt.p*2);
+  const shDef=(p.rkey=='dwarf')?(curIt('s').v+(p.eq.s.p*2)):0;
+  const a6=armor6Count();
+  let d=armorSum+shDef+p.bdef+(p.st.def||0)+buffDef+(p.rkey=='dwarf'?a6*4:0);
+  if(p.rkey=='orc'&&p.lvl>=30)d+=3;
+  if(p.rkey=='dwarf'&&p.lvl>=30)d+=6;
+  if(p.rkey=='dwarf'&&p.lvl>=90)d+=18;
+  return d;
+}
+function getMDef(){
+  ensureStats();
+  const buffDef=(p.buffs.altar&&p.buffs.altar.rem>0&&p.buffs.altar.type=='def')?10:0;
+  const jSum=curIt('neck').v+(p.eq.neck.p*2)+curIt('ear').v+(p.eq.ear.p*2)+curIt('ring').v+(p.eq.ring.p*2);
+  let m=jSum+p.bmdef+(p.st.def||0)+buffDef+Math.floor(effStat('wis')/3);
+  if(p.rkey=='dwarf'&&p.lvl>=30)m+=6;
+  if(p.rkey=='dwarf'&&p.lvl>=90)m+=18;
+  return m;
+}
+function getCrit(){
+  ensureStats();
+  const wp=p.eq.w.p||0, ov6=Math.max(0,wp-6);
+  let c=(p.crit||0)+(effStat('dex')*0.012)+(effStat('luk')*0.004);
+  if(p.rkey!='elf'&&ov6>0)c+=ov6*0.03;
+  if(p.rkey=='orc'&&p.lvl>=90)c+=0.15;
+  if(p.rkey=='elf'&&p.lvl>=60)c+=0.15;
+  if(p.rkey=='elf'&&p.lvl>=90)c+=0.20;
+  return Math.min(0.85,c);
+}
+function getCritMult(){ensureStats();const wp=p.eq.w.p||0;return 2.0+(Math.max(0,wp-6)*0.15);}
+function getDodge(){
+  ensureStats();
+  const wp=p.eq.w.p||0, ov6=Math.max(0,wp-6), a6=armor6Count();
+  let g=(p.dodge||0)+(effStat('dex')*0.01)+(effStat('luk')*0.003);
+  if(p.rkey=='elf')g+=(ov6*0.03)+(a6*0.04);
+  if(p.rkey=='elf'&&p.lvl>=30)g+=0.15;
+  if(p.rkey=='elf'&&p.lvl>=90)g+=0.20;
+  return Math.min(0.80,g);
+}
+function getDbl(){let b=p.dbl||0;if(p.rkey=='orc'&&p.lvl>=60)b+=0.10;if(p.rkey=='elf'&&p.lvl>=60)b+=0.12;return Math.min(0.85,b);}
+function getRun(){let r=p.run||0.6;if(p.rkey=='elf'&&p.lvl>=30)r+=0.15;return Math.min(0.95,r);}
+function getMr(){return p.rkey=='dwarf'?(4+Math.floor(p.eq.a.t/4)*2):0;}
+function regenMana(){if(p.mmp>0&&p.mp<p.mmp)p.mp=Math.min(p.mmp,p.mp+getMr());}
+function addStat(k){
+  ensureStats();
+  if((p.pts||0)<=0)return;
+  if(k=='def'&&p.rkey!='dwarf')return;
+  p.st[k]=(p.st[k]||0)+1; p.pts--;
+  recalcPools(false);
+  if(k=='con'||k=='str')p.hp=Math.min(p.mhp,p.hp+10);
+  if(k=='wis')p.mp=Math.min(p.mmp,p.mp+10);
+  saveGame(); ui(); btn(); renderBag();
+}
+function gainExp(v){
+  if(p.lvl>=100)return; p.exp+=v;
+  while(p.exp>=p.nexp&&p.lvl<100){
+    p.exp-=p.nexp; p.lvl++; p.nexp=reqExpFor(p.lvl);
+    const addPts=(p.lvl%20===0)?10:5;
+    p.pts=(p.pts||0)+addPts;
+    recalcPools(true);
+    p.en=100; p.enTs=Date.now();
+    msg("🎉 <b>Уровень "+p.lvl+"!</b> Здоровье, мана и энергия полностью восстановлены! Получено <b>+"+addPts+" очков статов</b>!");
+    if(p.lvl===30||p.lvl===60||p.lvl===90){
+      const ps=RACE_PASSIVES[p.rkey].find(x=>x.lv===p.lvl);
+      if(ps)msg("✨ <b>Расовая пассивка (Lineage 2): "+ps.n+"</b> — "+ps.d+"!",0,'sf');
+    }
+    if(p.lvl==20&&!p.prof){md='prof';msg("🌟 <b>Достигнут 20 уровень!</b> Выбери специализацию:");}
+  }
+}
+function pickProf(id){
+  const pr=PROFS[p.rkey].find(x=>x.id==id); p.prof=pr.name; p.profId=id;
+  if(id=='bers'){p.bdef-=2;p.batk+=5;p.dbl+=0.30;}
+  if(id=='war'){p.batk+=3;p.bdef+=3;p.bHp=(p.bHp||0)+30;}
+  if(id=='rogue'){p.dodge+=0.25;p.crit+=0.20;}
+  if(id=='light'){p.batk+=4;p.dbl+=0.30;}
+  if(id=='alch'){p.bdef+=5;p.bMp=(p.bMp||0)+30;}
+  if(id=='dwar'){p.wWar=true;p.eq.w={t:0,h:0,p:0};p.batk+=4;p.bdef+=4;p.bHp=(p.bHp||0)+25;}
+  recalcPools(true);
+  md='ex'; msg(pr.name,1); msg("✨ Получена профессия: <b>"+pr.name+"</b>! "+pr.desc);
+  saveGame(); ui(); btn();
+}
+function setTgt(i){if(!enemies.at(i)||enemies.at(i).h<=0)return;tgtIdx=i;ui();}
+function getBeltSlots(){ensureEq();return curIt('belt').slots||4;}
+function openPickBelt(sIdx){
+  pickBeltSlot=sIdx; remBeltSlot=null;
+  openMdl('bag',true); setTab('pot');
+  document.getElementById('actbar').innerHTML='<span style="color:#ffd54f">🎽 Нажми на зелье выше, чтобы поставить в слот №'+(sIdx+1)+'</span>';
+}
+function clearBeltSlot(e,sIdx){
+  e.stopPropagation();
+  p.belt.splice(sIdx,1,null); remBeltSlot=null;
+  saveGame(); renderBelt();
+}
+function renderBelt(){
+  const bEl=document.getElementById('belt');
+  if(!p||md=='race'){bEl.style.display='none';return;}
+  bEl.style.display='grid';
+  const maxS=getBeltSlots();
+  let h='';
+  for(let i=0;i<8;i++){
+    if(i>=maxS){
+      h+='<div class="bsl lk">🔒</div>';
+    }else{
+      const cfg=p.belt.at(i);
+      if(!cfg){
+        h+='<div class="bsl" onclick="openPickBelt('+i+')">+</div>';
+      }else{
+        const st=p.pots.find(x=>x.n===cfg.n&&x.type===cfg.type&&x.val===cfg.val);
+        const cnt=st?(st.cnt||1):0;
+        const ic=st?(st.ic||'pot_hp'):'pot_hp';
+        const tag=st?(st.tag||'Зелье'):'Пусто';
+        const cdCls=(potCd>0||cnt<=0)?'cd':'';
+        const minBtn=(md=='ex'&&remBeltSlot===i)?'<button class="dg" style="position:absolute;top:-7px;right:-4px;padding:0 5px;font-size:11px;line-height:1.1;z-index:5" onclick="clearBeltSlot(event,'+i+')">−</button>':'';
+        h+='<div class="bsl '+cdCls+'" onclick="useBelt('+i+')">'+minBtn+'<span class="btag">'+tag+'</span>'+ICO[ic]+'<span class="bcnt">'+(potCd>0?(potCd+'с'):('x'+cnt))+'</span></div>';
+      }
+    }
+  }
+  bEl.innerHTML=h;
+}
+function useBelt(slotIdx){
+  if(slotIdx>=getBeltSlots())return;
+  const cfg=p.belt.at(slotIdx);
+  if(!cfg){openPickBelt(slotIdx);return;}
+  if(md=='ex'){
+    if(remBeltSlot!==slotIdx){remBeltSlot=slotIdx;renderBelt();return;}
+    remBeltSlot=null; renderBelt();
+    if(cfg.type=='hp'||cfg.type=='hp2'){
+      msg("❌ Зелья лечения можно пить только в бою! Нажми на зелье, чтобы появился значок «−» для снятия.");
+      return;
+    }
+  }
+  const pIdx=p.pots.findIndex(x=>x.n===cfg.n&&x.type===cfg.type&&x.val===cfg.val);
+  if(pIdx<0){msg("❌ В сумке закончилось: <b>"+cfg.n+"</b>!");renderBelt();return;}
+  usePot(pIdx);
+}
+function ui(){
+  ensureStats();
+  const gInfo=GODS[p.rkey]||GODS.orc;
+  const activeRk=md=='race'?(previewKey||'orc'):p.rkey;
+  updateAvatar(activeRk);
+  const rShort={orc:'ОРК',elf:'ЭЛЬФ',dwarf:'ГНОМ'};
+  document.getElementById('av-race').innerText=md=='race'?'ВЫБОР':(rShort[p.rkey]||'ГЕРОЙ');
+  document.getElementById('rc').innerText=md=='race'?'Выбор героя':(p.name||'Герой');
+  document.getElementById('lvl').innerText=p.lvl;
+  document.getElementById('lvl2').innerText=p.lvl;
+  document.getElementById('d').innerText=p.d===0?'Убежище (0)':p.d;
+  document.getElementById('safe-tag').style.display=(p.d>0&&isSafe(p.d))?'inline':'none';
+  document.getElementById('kcnt').innerText=p.deathsToday||0;
+  document.getElementById('g').innerText=p.g||0;
+  document.getElementById('atk').innerText=md=='race'?'—':getAtk();
+  document.getElementById('def').innerText=md=='race'?'—':getDef();
+  document.getElementById('mdef').innerText=md=='race'?'—':getMDef();
+  const hpPct=p.mhp>0?Math.max(0,Math.min(100,Math.round(p.hp/p.mhp*100))):100;
+  document.getElementById('hp').innerText=p.hp;
+  document.getElementById('mhp').innerText=p.mhp;
+  document.getElementById('hp-pct').innerText=hpPct+'%';
+  document.getElementById('hp-fill').style.width=hpPct+'%';
+  const xpPct=p.lvl>=100?100:Math.min(100,Math.floor(p.exp/p.nexp*100));
+  if(md!='race'&&p.mmp>0){
+    document.getElementById('mp-bar').style.display='flex';
+    document.getElementById('xp-bar-box').style.display='none';
+    const mpPct=Math.max(0,Math.min(100,Math.round(p.mp/p.mmp*100)));
+    document.getElementById('mp').innerText=p.mp;
+    document.getElementById('mmp').innerText=p.mmp;
+    document.getElementById('mp-pct').innerText=mpPct+'%';
+    document.getElementById('mp-fill').style.width=mpPct+'%';
+  }else{
+    document.getElementById('mp-bar').style.display='none';
+    document.getElementById('xp-bar-box').style.display='flex';
+    document.getElementById('xp-pct2').innerText=xpPct+'%';
+    document.getElementById('xp-fill2').style.width=xpPct+'%';
+  }
+  if(md!='race'&&p.rkey=='dwarf'){
+    document.getElementById('en-lbl').innerText='⚡ Энергия: '+p.en+' / 100';
+    document.getElementById('en-fill').style.width=Math.max(0,Math.min(100,p.en))+'%';
+  }else{
+    document.getElementById('en-lbl').innerText='⭐ Опыт: '+xpPct+'%';
+    document.getElementById('en-fill').style.width=xpPct+'%';
+  }
+  const lg=document.getElementById('log');
+if(lg)lg.style.display=(md=='ex'&&p.d===0)?'none':'flex';
+const pill=document.getElementById('loc-pill');
+  const nb=document.getElementById('nav-bar');
+  if(md=='race'){
+    setSceneBg('well');
+    pill.innerText='⛓️ Приговорённые к Бездне';
+    nb.style.display='none';
+  }else{
+    nb.style.display=(p.d===0&&md=='ex')?'grid':'none';
+    new Array('well','market','tavern','temple').forEach(k=>{
+      const el=document.getElementById('nv-'+k);
+      if(el)el.classList.toggle('act',p.d===0&&hubLoc===k);
+    });
+    if(p.d===0){
+      setSceneBg(hubLoc);
+      const pTitles={well:'🕳️ Край Колодца',market:'🏪 Рыночная площадь (нажми на палатку)',tavern:'🍺 Таверна (нажми на Трактирщика)',temple:'⛪ Храм Изгнанников (нажми на Алтарь)'};
+      pill.innerText=pTitles[hubLoc]||'🕳️ Край Колодца';
+    }else if(isSafe(p.d)){
+      const sc=SAFE_SCENES[p.d];
+      setSceneBg(sc?sc.bg:'safe');
+      pill.innerText=sc?sc.title:('⛺ '+p.d+' этаж • Безопасный грот');
+    }else{
+      setSceneBg('dungeon');
+      pill.innerText=md=='cb'?'⚔️ Бой на '+p.d+' этаже':'🕯️ Колодец • '+p.d+' этаж';
+    }
+  }
+  const bb=document.getElementById('buffbar');
+  let bTxt=new Array();
+  if(md!='race'&&p.pray&&Date.now()<p.pray.end){
+    bTxt.push('🙏 Молитва '+gInfo.name+' ('+ALTAR_BUFFS[p.pray.type].short+'): '+Math.ceil((p.pray.end-Date.now())/60000)+'м');
+  }
+  if(md!='race'){
+    if(p.buffs.altar&&p.buffs.altar.rem>0)bTxt.push('⛩️ Дар '+gInfo.name+': '+ALTAR_BUFFS[p.buffs.altar.type].short+' ('+Math.ceil(p.buffs.altar.rem/60)+'м)');
+    if(p.buffs.hp2&&p.buffs.hp2.rem>0)bTxt.push('❤️ +20 HP ('+p.buffs.hp2.rem+'с)');
+    if(p.buffs.mp2&&p.buffs.mp2.rem>0)bTxt.push('💧 +20 MP ('+p.buffs.mp2.rem+'с)');
+    if(p.buffs.fire&&p.buffs.fire.rem>0)bTxt.push('🔥 Защ.огня 30% ('+Math.ceil(p.buffs.fire.rem/60)+'м)');
+    if(p.buffs.god&&p.buffs.god.rem>0)bTxt.push('🌟 +5 статы ('+Math.ceil(p.buffs.god.rem/60)+'м)');
+    if(p.reflect)bTxt.push('🪞 Отражение 60% (бой)');
+  }
+  if(bTxt.length>0){bb.style.display='block';bb.innerText=bTxt.join(' • ');}else bb.style.display='none';
+  if(md!='race'){
+    const w=curIt('w'), a=curIt('a'), bl=curIt('belt');
+    document.getElementById('wn').innerText=w.n+(p.eq.w.p>0?' +'+p.eq.w.p:'');
+    document.getElementById('wp').innerText=w.req>0?'('+p.eq.w.h+'/'+w.req+')':'(MAX)';
+    if(p.rkey=='dwarf'){
+      const sh=curIt('s');
+      document.getElementById('on').innerText=sh.n+(p.eq.s.p>0?' +'+p.eq.s.p:'');
+      document.getElementById('op').innerText=sh.req>0?'('+p.eq.s.h+'/'+sh.req+')':'(MAX)';
+    }else{
+      document.getElementById('on').innerText=GEAR_DB[p.rkey].o.n;
+      document.getElementById('op').innerText='';
+    }
+    document.getElementById('an').innerText=a.n+(p.eq.a.p>0?' +'+p.eq.a.p:'');
+    document.getElementById('ap').innerText=a.req>0?'('+p.eq.a.h+'/'+a.req+')':'(MAX)';
+    document.getElementById('bn').innerText=bl.n+' ('+bl.slots+' сл.)';
+    document.getElementById('bp').innerText=bl.req>0?'('+p.eq.belt.h+'/'+bl.req+')':'(MAX)';
+  }
+  const eb=document.getElementById('enemy-box');
+  if(md=='cb'&&enemies.length>0){
+    eb.style.display='block';
+    if(!enemies.at(tgtIdx)||enemies.at(tgtIdx).h<=0)tgtIdx=enemies.findIndex(x=>x.h>0);
+    let eh='';
+    enemies.forEach((e,idx)=>{
+      if(e.h<=0)return;
+      const isT=(idx===tgtIdx);
+      const epct=Math.max(0,Math.min(100,Math.floor(e.h/e.mh*100)));
+      const barCol=e.thief?'linear-gradient(90deg,#e65100,#ffb300)':(e.elite?'linear-gradient(90deg,#6a1b9a,#ab47bc)':(e.boss?'linear-gradient(90deg,#880e4f,#e91e63)':'linear-gradient(90deg,#b71c1c,#ef5350)'));
+      const rTag=e.thief?'🦝 Вор (ход '+(e.turn||0)+'/4)':(e.role=='heal'?'💚 Хил':(e.role=='rng'?'🏹 Лук':(e.role=='mag'?'🔮 Маг':'⚔️ Воин')));
+      eh+='<div class="ecard '+(isT?'tgt':'')+'" onclick="setTgt('+idx+')">';
+      eh+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px"><b style="color:'+(isT?'#ffd54f':'#ff8a80')+'">'+(isT?'🎯 ':'')+e.n+' ['+rTag+']</b><span>'+e.h+'/'+e.mh+' HP'+(e.mp!==undefined?' • 💧'+e.mp:'')+'</span></div>';
+      eh+='<div style="background:#0e0a0b;height:6px;border-radius:3px;overflow:hidden"><div style="background:'+barCol+';height:100%;width:'+epct+'%"></div></div>';
+      let tg=new Array();
+      if(e.thief)tg.push('💰 Мешок вора: '+(e.stolen||0)+' з.');
+      if(e.tele)tg.push('⚠️ ЗАМАХ (x2.2 урон!)');
+      if(e.enraged)tg.push('🔥 В ЯРОСТИ');
+      if(e.poi&&e.poi.sec>0)tg.push('☠️ Яд ('+e.poi.dps+'/с • '+e.poi.sec+'с)');
+      if(tg.length>0)eh+='<div style="font-size:9.5px;color:#ffd54f;margin-top:2px">'+tg.join(' • ')+'</div>';
+      eh+='</div>';
+    });
+    if((p.poison||0)>0)eh+='<div style="font-size:10px;color:#81c784">🟢 Вы отравлены ('+p.poison+'с)</div>';
+    eb.innerHTML=eh;
+  }else eb.style.display='none';
+  renderBelt();
+}
+function isBranchStep(m){return m>0&&m%3===0;}
+function pickChestTier(){
+  const r=Math.random()*100; let acc=0;
+  for(let i=0;i<CHEST_TIERS.length;i++){acc+=CHEST_TIERS.at(i).w;if(r<acc)return CHEST_TIERS.at(i);}
+  return CHEST_TIERS.at(0);
+}
+function goToFloor(targetFl){
+  const sec=5+Math.floor((targetFl-1)/10);
+  doWait(sec,'Спускаемся на '+targetFl+' этаж',()=>{
+    p.d=targetFl; if(p.d>(p.maxD||0))p.maxD=p.d;
+    let th=null;
+    if(!isSafe(p.d)&&p.d>=6&&Math.random()<0.15){
+      const thHp=300+(p.d-6)*100;
+      const thAtk=Math.floor(14+(p.d-6)*4);
+      th={active:true,hp:thHp,mh:thHp,atk:thAtk,stolen:getThiefPool()};
+    }
+    p.flData={main:0,side:0,branch:null,boss:false,steps:0,looted:{},chestTier:null,chestOpened:false,thief:th};
+    p.poison=0; p.reflect=false; remBeltSlot=null; regenMana(); hasTrader=false;
+    msg("⬇️ Спуститься на "+p.d+" этаж",1);
+    if(isSafe(p.d)){
+      hasTrader=Math.random()<0.05;
+      const sc=SAFE_SCENES[p.d];
+      msg((sc?("<b>"+sc.title+".</b> "+sc.txt):("⛺ <b>Этаж "+p.d+" — Безопасная зона!</b>"))+" Здесь стоит <b>⛩️ Алтарь</b> (нажми на сцену или кнопку ниже) и течёт <b>💧 Подземный родник</b>."+(hasTrader?" Рядом сидит редкий гость — <b>🧙 Блуждающий торговец</b>!":""),0,'sf');
+    }else{
+      const line=DESCENT_LINES.at((p.d+Math.floor(Math.random()*DESCENT_LINES.length))%DESCENT_LINES.length);
+      msg("🕯️ <b>Этаж "+p.d+".</b> <i>"+line+"</i>");
+    }
+    saveGame(); ui(); btn();
+  });
+}
+function go(){goToFloor(p.d+1);}
+function makeMob(t,sc,isElite){
+  const eMult=isElite?1.5:1;
+  const mHp=Math.floor(t.h*sc*eMult);
+  const xpGain=Math.min(20,Math.floor((t.e+Math.floor(Math.random()*3))*(isElite?1.5:1)));
+  return{n:(isElite?"💀 [ЭЛИТА] ":"")+t.n,h:mHp,mh:mHp,a:Math.floor(t.a*sc*eMult),mag:t.mag,e:xpGain,boss:false,elite:isElite,sp:t.sp||'none',role:t.role||'war',mp:t.mp,tele:false,enraged:false,poi:null,atkCd:3};
+}
+function spawnEnemy(mode){
+  const av=MONS.filter(x=>p.d>=x.m), sc=1+(p.d-1)*0.11;
+  p.cdHeavy=0; p.cdGuard=0; p.poison=0; p.reflect=false; p.idleHits=0; remBeltSlot=null; tgtIdx=0;
+  if(mode=='thief'&&p.flData.thief&&p.flData.thief.active){
+    const th=p.flData.thief;
+    enemies=new Array({n:"🦝 Гоблин-воришка",h:th.hp,mh:th.mh,a:th.atk,mag:false,e:25,boss:false,elite:false,thief:true,turn:0,stolen:th.stolen||0,sp:'none',role:'war',tele:false,enraged:false,poi:null,atkCd:3});
+    md='cb'; msg("🦝 <b>ЗАСАДА Гоблина-воришки!</b> У него в мешке <b>"+(th.stolen||0)+" 💰</b>! Убей его за 4 хода, пока он не сбежал с твоим золотом!",0,'wn');
+    return;
+  }
+  if(mode=='boss'){
+    const t=av.at(Math.floor(Math.random()*av.length));
+    const bn=BOSSES.at((p.d-1)%BOSSES.length);
+    const bHp=10+(p.d*20), bAtk=4+(p.d*6);
+    enemies=new Array({n:"👑 "+bn,h:bHp,mh:bHp,a:bAtk,mag:Math.random()<0.35,e:Math.min(35,t.e*2+5),boss:true,elite:false,sp:'heavy',role:'war',tele:false,enraged:false,poi:null,atkCd:3});
+    md='cb'; msg("🔥 <b>ВСТРЕЧА С МИНИ-БОССОМ!</b> Из мрака вышел <b>"+enemies.at(0).n+"</b> (❤️ "+bHp+", ⚔️ "+bAtk+")!",0,'bs');
+    return;
+  }
+  const isPair=(mode=='pair')||(p.d>=20&&Math.random()<0.35);
+  if(isPair){
+    const wars=av.filter(x=>x.role=='war'), sup=av.filter(x=>x.role=='rng'||x.role=='heal'||x.role=='mag');
+    const t1=(wars.length?wars:av).at(Math.floor(Math.random()*(wars.length?wars:av).length));
+    const t2=(sup.length?sup:av).at(Math.floor(Math.random()*(sup.length?sup:av).length));
+    const m1=makeMob(t1,sc*0.85,false), m2=makeMob(t2,sc*0.82,false); m2.atkCd=4;
+    enemies=new Array(m1,m2); md='cb';
+    msg("⚔️ <b>ПАРНАЯ ЗАСАДА!</b> На тебя напали <b>"+m1.n+"</b> и <b>"+m2.n+"</b>! Нажми на врага сверху, чтобы выбрать цель!",0,'wn');
+  }else{
+    const t=av.at(Math.floor(Math.random()*av.length));
+    const isElite=(p.d>=30&&Math.random()<0.25);
+    const m1=makeMob(t,sc,isElite);
+    enemies=new Array(m1); md='cb';
+    msg((isElite?"⚠️ <b>ЭЛИТНЫЙ ПРОТИВНИК!</b> ":"👹 Из темноты выскочил ")+"<b>"+m1.n+"</b> (❤️ "+m1.h+", "+(m1.mag?"🔮 Маг ":"⚔️ Атака ")+m1.a+")!",0,isElite?'el':'');
+  }
+}
+function openChest(ct){
+  const kIdx=p.inv.findIndex(x=>x.kind=='key'&&x.tid===ct.id);
+  if(kIdx<0){
+    msg("🔒 В тупике стоит <b>"+ct.n+"</b>, но у тебя нет <b>🗝️ "+ct.kn+"</b> (выбивается с Мини-боссов)!",0,'wn');
+    return;
+  }
+  takeOne(kIdx,1); p.flData.chestOpened=true;
+  const lukMult=1+(effStat('luk')*0.03);
+  const fg=Math.floor(ct.g*lukMult); p.g+=fg;
+  const isW=Math.random()<0.5;
+  const scrObj=isW?{kind:'scr',sub:'w',bless:false,n:'Заточка оружия',r:1}:{kind:'scr',sub:'a',bless:false,n:'Заточка брони',r:1};
+  addInv(scrObj,ct.scr);
+  if(ct.sh>0)addInv({kind:'shard',n:'Осколок закалки',r:3},ct.sh);
+  let out="🧰 <b>ОТКРЫТ "+ct.n.toUpperCase()+"!</b><br>💰 +"+fg+" золота • 📜 +"+ct.scr+" «"+scrObj.n+"»"+(ct.sh>0?(" • 💎 +"+ct.sh+" Осколок"):"");
+  if(Math.random()<ct.rare){
+    const isRed=Math.random()<0.5;
+    if(isRed){p.herbs.bred++;out+="<br>🌺 Редкая находка: <b>Красный горноцвет</b>!";}
+    else{p.herbs.mora++;out+="<br>🍄 Редкая находка: <b>Мора тапинелла</b>!";}
+  }
+  msg(out,0,'sf');
+}
+function checkStepEvent(key,isBack){
+  ensureStats();
+  const f=p.flData; hasTrader=false;
+  f.steps=(f.steps||0)+1;
+  if(f.branch!==null&&f.chestTier&&f.side===5&&!f.chestOpened){
+    openChest(f.chestTier);
+    return;
+  }
+  if(f.branch===null&&f.steps>=15&&!f.boss&&Math.random()<0.22){spawnEnemy('boss');return;}
+  if(f.thief&&f.thief.active&&!f.boss&&Math.random()<0.32){spawnEnemy('thief');return;}
+  if(isBack){
+    if(Math.random()<0.35)spawnEnemy('norm');
+    else msg("👣 Ты сделал шаг назад по коридору.");
+    return;
+  }
+  const aggro=f.branch!==null?(f.chestTier?0.82:0.70):((p.profId=='alch')?0.48:0.72);
+  if(Math.random()<aggro){spawnEnemy(f.branch!==null&&f.chestTier?'pair':'norm');return;}
+  if(!f.looted[key]){
+    f.looted[key]=true;
+    const ev=Math.random();
+    if(ev<0.04){
+      hasTrader=true; msg("🧙 В скрытой нише коридора ты наткнулся на <b>Блуждающего торговца</b> с книгами скиллов!");
+    }else if(ev<0.52){
+      const lukMult=1+(effStat('luk')*0.04)+((p.rkey=='dwarf'&&p.lvl>=60)?0.35:0);
+      const fg=Math.floor((6+Math.random()*(8+p.d))*lukMult); p.g+=fg;
+      msg("💰 В старом тайнике нашлось <b>+"+fg+" золота</b>!");
+    }else{
+      msg(p.rkey=='dwarf'?"🌿 Здесь растут пещерные травы и реагенты — можно срезать их.":"🌿 В трещине видны редкие травы, но собирать их умеют только Гномы.");
+    }
+  }else{
+    msg("🕯️ Тёмный участок коридора. Пока тихо.");
+  }
+  if(f.branch===null&&isBranchStep(f.main))msg("🔀 Рядом виден боковой проход в сторону!");
+}
+function stepMove(dir){
+  const f=p.flData; remBeltSlot=null;
+  if(f.boss){msg("🏁 Мини-босс этажа повержен — этот ярус зачищен. Спускайся глубже!");return;}
+  if(dir=='mf'&&f.branch===null){
+    doWait(2,'Шаг вперёд по туннелю',()=>{f.main++;msg("⬆️ Шаг вперёд по туннелю",1);regenMana();checkStepEvent('m'+f.main,false);saveGame();ui();btn();});
+  }else if(dir=='mb'&&f.branch===null&&f.main>0){
+    doWait(2,'Шаг назад по туннелю',()=>{f.main--;msg("⬇️ 1 шаг обратно",1);regenMana();checkStepEvent('m'+f.main,true);saveGame();ui();btn();});
+  }else if(dir=='enter'&&f.branch===null&&isBranchStep(f.main)){
+    const sideName=(f.main%2===0)?'правое':'левое';
+    f.chestTier=(Math.random()<0.35)?pickChestTier():null; f.chestOpened=false;
+    doWait(2,'Сворачиваем в '+sideName+' ответвление',()=>{
+      f.branch=sideName; f.side=1;
+      msg("↪️ Свернул в "+sideName+" ответвление"+(f.chestTier?(" — в глубине ощущается аура <b>"+f.chestTier.n+"</b> и рычание стражей!") :""),1);
+      regenMana(); checkStepEvent('b'+f.main+'_1',false); saveGame(); ui(); btn();
+    });
+  }else if(dir=='sf'&&f.branch!==null&&f.side<5){
+    doWait(2,'Шаг вглубь ответвления',()=>{f.side++;msg("⬆️ Шаг вглубь ответвления"+(f.side==5?" — впереди тупик!":""),1);regenMana();checkStepEvent('b'+f.main+'_'+f.side,false);saveGame();ui();btn();});
+  }else if(dir=='sb'&&f.branch!==null&&f.side>0){
+    doWait(2,'1 шаг обратно',()=>{
+      f.side--;
+      if(f.side===0){f.branch=null;f.chestTier=null;msg("↩️ Вышел обратно в главный туннель",1);regenMana();}
+      else{msg("↩️ 1 шаг обратно по ответвлению",1);regenMana();checkStepEvent('b'+f.main+'_'+f.side,true);}
+      saveGame();ui();btn();
+    });
+  }
+}
+function fillWater(){
+  if(p.rkey!='dwarf'){msg("❌ Набирать родниковую воду умеют только <b>Гномы-зельевары</b>!");return;}
+  ensureStats();
+  p.herbs.rwater=(p.herbs.rwater||0)+3;
+  msg("💧 Набрать воду из родника",1);
+  msg("💧 Ты наполнил 3 фляги чистой <b>Родниковой водой</b> (всего: "+p.herbs.rwater+" шт.).");
+  saveGame(); ui(); btn();
+}
+function gatherHerbs(){
+  if(p.rkey!='dwarf'){msg("❌ Срезать травы умеют только <b>Гномы-зельевары</b>!");return;}
+  ensureStats();
+  msg("🌿 Срезать пещерную траву",1);
+  const attempts=(p.profId=='alch')?2:1;
+  const hasFireProt=(p.buffs.fire&&p.buffs.fire.rem>0);
+  let pool=new Array('water','life','wind');
+  if(p.d>=8)pool.push('nettle','cal','imp','wing');
+  if(p.d>=12)pool.push('wheat','bblue','alc','mint','val','magma');
+  if(p.d>=15)pool.push('fbell','fury');
+  let got=new Array(), fail=new Array();
+  for(let i=0;i<attempts;i++){
+    const k=pool.at(Math.floor(Math.random()*pool.length));
+    let ch=100;
+    if(k=='nettle'||k=='cal'||k=='imp'||k=='wing')ch=30;
+    else if(k=='magma')ch=50;
+    else if(k=='fbell')ch=hasFireProt?15:9;
+    else if(k=='fury')ch=9;
+    if(Math.random()*100<ch){
+      p.herbs[k]=(p.herbs[k]||0)+1;
+      got.push(HERB_META[k].n);
+    }else fail.push(HERB_META[k].n+' ('+ch+'%)');
+  }
+  let resTxt="";
+  if(got.length>0)resTxt+="✅ Добыто: <b>"+got.join(', ')+"</b>. ";
+  if(fail.length>0)resTxt+="❌ Не удалось собрать: "+fail.join(', ')+".";
+  msg(resTxt);
+  saveGame(); ui(); btn();
+}
+function mutStat(delta){
+  ensureStats();
+  const pool=p.rkey=='dwarf'?new Array('str','dex','wis','luk','con','def'):new Array('str','dex','wis','luk','con');
+  const names={str:'💪 Сила',dex:'🏹 Ловкость',wis:'🔮 Мудрость',luk:'🍀 Удача',con:'❤️ Выносливость',def:'🛡️ Защита'};
+  const r=RACES[p.rkey]||RACES.orc;
+  if(delta>0){
+    const k=pool.at(Math.floor(Math.random()*pool.length));
+    p.st[k]=(p.st[k]||0)+1; recalcPools(false);
+    return "🌟 <b>Элитная добыча!</b> Навсегда повышена характеристика: <b>"+names[k]+" +1</b>!";
+  }else{
+    const canDrop=pool.filter(k=>(p.st[k]||0)>(r[k]||0));
+    if(canDrop.length===0)return "⚠️ Элитный враг истощил твои силы, но базовые статы ниже не падают.";
+    const k=canDrop.at(Math.floor(Math.random()*canDrop.length));
+    p.st[k]--; recalcPools(false);
+    return "💀 <b>Проклятие Элиты!</b> Навсегда снижена характеристика: <b>"+names[k]+" -1</b>!";
+  }
+}
+function deathToZero(extraMsg){
+  ensureStats();
+  p.deathsToday=(p.deathsToday||0)+1;
+  p.d=0; hubLoc='well'; p.flData={main:0,side:0,branch:null,boss:false,steps:0,looted:{},chestTier:null,chestOpened:false,thief:null};
+  p.hp=p.mhp; p.mp=p.mmp; p.poison=0; p.reflect=false; p.guardSec=0; p.idleHits=0; enemies=new Array(); tgtIdx=0; md='ex';
+  msg("💫 <b>Ты пал в бою!</b> (Смертей сегодня: <b>"+p.deathsToday+"/50</b>). Магия Колодца перенесла тебя в <b>Убежище (0 этаж)</b> с полными силами."+(extraMsg||""));
+  if(p.deathsToday>=50){
+    p.banUntil=Date.now()+3600000;
+    checkKarmaLock();
+  }
+}
+function onEnemyKilled(en){
+  const lukMult=1+(effStat('luk')*0.04)+((p.rkey=='dwarf'&&p.lvl>=60)?0.35:0);
+  const fg=Math.floor(((en.boss?25:10)+Math.random()*12)*lukMult); p.g+=fg;
+  let lootTxt="💀 <b>"+en.n+"</b> повержен! +"+fg+" 💰, +"+en.e+" ⭐";
+  const lukDrop=(effStat('luk')-5)*0.006+((p.rkey=='dwarf'&&p.lvl>=60)?0.08:0);
+  if(en.thief){
+    const bagGold=en.stolen||0;
+    p.g+=bagGold;
+    setThiefPool(0);
+    if(p.flData.thief)p.flData.thief.active=false;
+    lootTxt+="<br>💰 <b>МЕШОК ВОРИШКИ ВСКРЫТ!</b> Ты вернул всё наворованное золото: <b>+"+bagGold+" 💰</b>!";
+  }
+  if(en.boss){
+    p.flData.boss=true;
+    if(p.flData.thief&&p.flData.thief.active){
+      p.flData.thief.active=false;
+      lootTxt+="<br>🦝 <i>Почуяв гибель Мини-босса, Гоблин-воришка сбежал с этажа вместе с награбленным!</i>";
+    }
+    addInv({kind:'tp',n:'Свиток телепорта',r:2},1);
+    addInv({kind:'shard',n:'Осколок закалки',r:3},1);
+    const pool=p.rkey=='dwarf'?new Array('w','s','belt','a','helm','gloves','boots','neck','ear','ring'):new Array('w','belt','a','helm','gloves','boots','neck','ear','ring');
+    const rk=pool.at(Math.floor(Math.random()*pool.length));
+    addSlotExp(rk,20);
+    lootTxt+="<br>🌀 Свиток телепорта • 💎 Осколок (+60) • ⚡ <b>"+curIt(rk).n+"</b> (+20 опыта)";
+    for(let ki=0;ki<CHEST_TIERS.length;ki++){
+      const ct=CHEST_TIERS.at(ki);
+      if(Math.random()<ct.kch){
+        addInv({kind:'key',tid:ct.id,n:ct.kn,r:2},1);
+        lootTxt+="<br>🗝️ Выпал <b>"+ct.kn+"</b>!";
+        break;
+      }
+    }
+    if(Math.random()<0.12){
+      const dblCh=0.02+Math.max(0,(effStat('luk')-5)*0.012);
+      const q=(Math.random()<dblCh)?2:1;
+      const isRed=Math.random()<0.5;
+      if(isRed){p.herbs.bred+=q;lootTxt+="<br>🌺 Выпал <b>Красный горноцвет</b> (x"+q+")!";}
+      else{p.herbs.mora+=q;lootTxt+="<br>🍄 Выпала <b>Мора тапинелла</b> (x"+q+")!";}
+    }
+    if(Math.random()<(0.35+lukDrop)){
+      const rSub=Math.random(), sub=rSub<0.45?'w':(rSub<0.8?'a':'j');
+      const nm=sub=='w'?'Заточка оружия':(sub=='a'?'Заточка брони':'Заточка бижутерии');
+      addInv({kind:'scr',sub,bless:false,n:nm,r:1},1);
+      lootTxt+="<br>📜 Выпала <b>"+nm+"</b>!";
+    }
+    lootTxt+="<br>🔓 <i>Путь на "+(p.d+1)+" этаж открыт!</i>";
+  }else if(!en.thief){
+    if(en.elite){
+      lootTxt+="<br>"+mutStat(1);
+      if(!p.rec.includes('god')&&Math.random()<0.25){
+        addInv({kind:'rec',id:'god',n:'Рецепт: Эликсир возвышения',r:4},1);
+        lootTxt+="<br>📜 Уникальный трофей: <b>Рецепт: Эликсир возвышения</b>!";
+      }
+    }
+    if(en.sp=='firebolt'&&Math.random()<0.15){
+      p.herbs.marrow=(p.herbs.marrow||0)+1;
+      lootTxt+="<br>🦴 Выпал <b>Костный мозг</b>!";
+    }
+    if(p.d>=6&&!p.rec.includes('ref')&&Math.random()<0.20){
+      addInv({kind:'rec',id:'ref',n:'Рецепт: Зелье отражения',r:2},1);
+      lootTxt+="<br>📜 Выпал <b>Рецепт: Зелье отражения</b>!";
+    }
+    if(p.d>=8&&!p.rec.includes('poi')&&Math.random()<0.15){
+      addInv({kind:'rec',id:'poi',n:'Рецепт: Боевой яд',r:2},1);
+      lootTxt+="<br>📜 Выпал <b>Рецепт: Боевой яд</b>!";
+    }
+    if(p.d>=12&&!p.rec.includes('hp2')&&Math.random()<0.35){
+      addInv({kind:'rec',id:'hp2',n:'Рецепт: Зелье лечения II ур.',r:2},1);
+      lootTxt+="<br>📜 Выпал <b>Рецепт: Зелье лечения II ур.</b>!";
+    }
+    if(p.d>=12&&!p.rec.includes('mp2')&&Math.random()<0.35){
+      addInv({kind:'rec',id:'mp2',n:'Рецепт: Зелье маны II ур.',r:2},1);
+      lootTxt+="<br>📜 Выпал <b>Рецепт: Зелье маны II ур.</b>!";
+    }
+    if(p.d>=12&&!p.rec.includes('fire')&&Math.random()<0.25){
+      addInv({kind:'rec',id:'fire',n:'Рецепт: Зелье защиты от огня',r:2},1);
+      lootTxt+="<br>📜 Выпал <b>Рецепт: Зелье защиты от огня</b>!";
+    }
+    if(!p.rec.includes('mp1')&&Math.random()<0.45){
+      addInv({kind:'rec',id:'mp1',n:'Рецепт: Зелье маны I ур.',r:1},1);
+      lootTxt+="<br>📜 Выпал <b>Рецепт: Зелье маны I ур.</b>!";
+    }
+    if(Math.random()<(0.20+lukDrop)){
+      const rSub=Math.random(), sub=rSub<0.45?'w':(rSub<0.8?'a':'j');
+      const nm=sub=='w'?'Заточка оружия':(sub=='a'?'Заточка брони':'Заточка бижутерии');
+      addInv({kind:'scr',sub,bless:false,n:nm,r:1},1);
+      lootTxt+="<br>📜 Выпала <b>"+nm+"</b>!";
+    }else if(Math.random()<(0.15+lukDrop)){
+      addPot({n:"Зелье лечения I ур.",tag:"Леч I",ic:"pot_hp",type:'hp',val:30},1);
+      lootTxt+="<br>🧪 Выпало <b>Зелье лечения I ур.</b>!";
+    }
+  }
+  msg(lootTxt);
+  gainExp(en.e);
+}
+function combatTick(){
+  if(!p||md!='cb'||!enemies.length)return;
+  if(checkKarmaLock()||isAfk)return;
+  if((p.cdHeavy||0)>0)p.cdHeavy--;
+  if((p.cdGuard||0)>0)p.cdGuard--;
+  if((p.guardSec||0)>0)p.guardSec--;
+  for(let i=0;i<enemies.length;i++){
+    const m=enemies.at(i);
+    if(m.h<=0)continue;
+    if(m.poi&&m.poi.sec>0){
+      m.poi.sec--;
+      if(m.h>1)m.h=Math.max(1,m.h-m.poi.dps);
+    }
+    m.atkCd=(m.atkCd||3)-1;
+    if(m.atkCd<=0&&p.hp>0){
+      m.atkCd=3;
+      p.idleHits=(p.idleHits||0)+1;
+      if(p.idleHits>=5){
+        isAfk=true;
+        document.getElementById('afkov').style.display='flex';
+        saveGame(); return;
+      }
+      if(m.thief){
+        m.turn=(m.turn||0)+1;
+        if(m.turn===1){
+          const steal=Math.floor((p.g||0)*0.05);
+          p.g=Math.max(0,(p.g||0)-steal);
+          m.stolen=(m.stolen||0)+steal;
+          setThiefPool(getThiefPool()+steal);
+          if(p.flData.thief){p.flData.thief.hp=m.h;p.flData.thief.stolen=m.stolen;}
+          msg("🦝 <b>Гоблин-воришка</b> ловко срезал кошель и украл <b>"+steal+" 💰</b> (5% золота)! Теперь в его мешке <b>"+m.stolen+" 💰</b>!",0,'wn');
+          continue;
+        }
+        if(m.turn>=4){
+          if(p.flData.thief){p.flData.thief.hp=m.h;p.flData.thief.stolen=m.stolen;}
+          msg("💨 <b>Гоблин-воришка</b> скрылся в тенях этажа с мешком (<b>"+(m.stolen||0)+" 💰</b>)! Пока жив Мини-босс, его ещё можно выследить на этом этаже!",0,'wn');
+          regenMana(); p.poison=0; p.reflect=false; enemies=new Array(); tgtIdx=0; md='ex';
+          saveGame(); ui(); btn(); return;
+        }
+      }
+      if(m.role=='heal'&&Math.random()<0.45){
+        const ally=enemies.find(x=>x.h>0&&x.h<x.mh);
+        if(ally){
+          const hl=Math.max(8,Math.floor(ally.mh*0.18));
+          ally.h=Math.min(ally.mh,ally.h+hl);
+          msg("💚 <b>"+m.n+"</b> исцеляет <b>"+ally.n+"</b> на <b>+"+hl+" HP</b>!",0,'sf');
+          continue;
+        }
+      }
+      if(!m.enraged&&(m.sp=='rage'||m.boss)&&m.h<=Math.floor(m.mh*0.35)){
+        m.enraged=true; msg("🔥 <b>"+m.n+" впадает в ЯРОСТЬ!</b>",0,'wn');
+      }
+      const guarding=(p.guardSec||0)>0;
+      if(!guarding&&Math.random()<getDodge()){
+        msg("💨 Ты <b>уклонился</b> от атаки <b>"+m.n+"</b>!");
+        m.tele=false; continue;
+      }
+      let rawAtk=m.a*(m.enraged?1.35:1)*(m.tele?2.2:1);
+      let isFire=false;
+      if(m.sp=='firebolt'&&(m.mp||0)>=6){m.mp-=6;rawAtk=12;isFire=true;}
+      const wasTele=m.tele; m.tele=false;
+      const prot=m.mag?getMDef():(m.role=='rng'?Math.floor(getDef()*0.65):getDef());
+      let ed=Math.max(1,Math.floor(rawAtk)-prot);
+      if(isFire&&p.buffs.fire&&p.buffs.fire.rem>0)ed=Math.max(1,Math.floor(ed*0.70));
+      if(guarding){ed=Math.max(1,Math.floor(ed*0.30));p.poison=0;}
+      p.hp-=ed;
+      if(m.mag){
+        const jk=new Array('neck','ear','ring').at(Math.floor(Math.random()*3)); addSlotExp(jk,1);
+      }else{
+        const apool=p.rkey=='dwarf'?new Array('a','helm','gloves','boots','s','belt'):new Array('a','helm','gloves','boots','belt');
+        addSlotExp(apool.at(Math.floor(Math.random()*apool.length)),guarding?2:1);
+      }
+      msg((isFire?"🔥 <b>Огненный сгусток!</b> ":"")+(wasTele?"💥 <b>Сокрушительный удар!</b> ":"")+(guarding?"🛡️ Блок! ":"")+"<b>"+m.n+"</b> нанёс <b>"+ed+"</b> урона.");
+      if(p.reflect&&ed>0){
+        const refD=Math.max(1,Math.floor(ed*0.60));
+        m.h-=refD;
+        msg("🪞 <b>Отражение (60%)!</b> <b>"+m.n+"</b> получил <b>"+refD+"</b> обратного урона!");
+        if(m.h<=0){onEnemyKilled(m);continue;}
+      }
+      if(!guarding&&m.sp=='poison'&&Math.random()<0.35&&(p.poison||0)===0){
+        p.poison=6; msg("🟢 <b>"+m.n+" отравил тебя на 6 сек.!</b>",0,'wn');
+      }
+      if(p.hp>0&&!wasTele&&!isFire&&!m.thief&&Math.random()<0.25){
+        m.tele=true; m.atkCd=3; msg("⚠️ <b>"+m.n+" замахивается! (3 сек. на Стойку защиты!)</b>",0,'wn');
+      }
+      if(p.hp<=0){
+        const eliteMsg=m.elite?("<br>"+mutStat(-1)):"";
+        deathToZero(eliteMsg); saveGame(); ui(); btn(); return;
+      }
+    }
+  }
+  if(p.hp>0&&(p.poison||0)>0){
+    const pd=Math.max(2,Math.floor(p.mhp*0.03)); p.hp-=pd; p.poison--;
+    if(p.hp<=0){deathToZero("");saveGame();ui();btn();return;}
+  }
+  if(!enemies.some(x=>x.h>0)){
+    regenMana(); p.poison=0; p.reflect=false; enemies=new Array(); tgtIdx=0; if(md!='prof')md='ex';
+  }
+  saveGame(); ui(); btn();
+}
+setInterval(combatTick,1000);
+function hit(mode){
+  ensureStats();
+  if(!enemies.length)return;
+  p.idleHits=0;
+  if(!enemies.at(tgtIdx)||enemies.at(tgtIdx).h<=0)tgtIdx=enemies.findIndex(x=>x.h>0);
+  const en=enemies.at(tgtIdx);
+  if(!en)return;
+  if(mode=='heavy'&&(p.cdHeavy||0)>0)return;
+  if(mode=='guard'&&(p.cdGuard||0)>0)return;
+  if(mode=='guard'){
+    p.cdGuard=5; p.guardSec=3;
+    msg("🛡️ Встать в стойку защиты (3 сек.)",1);
+    const counter=Math.max(1,Math.floor(getAtk()*0.55));
+    en.h-=counter;
+    msg("🛡️ Ты поднял защиту на 3 сек. и нанёс упреждающий удар по <b>"+en.n+"</b> на <b>"+counter+"</b> урона!");
+  }else{
+    const isH=(mode=='heavy');
+    if(isH)p.cdHeavy=5;
+    msg(isH?"💥 Мощный удар":"⚔️ Ударить",1);
+    if(isH&&Math.random()<0.16){
+      msg("💨 Ты вложился в тяжёлый замах, но <b>"+en.n+"</b> отскочил — <b>промах</b>!");
+    }else{
+      const strikes=(!isH&&Math.random()<getDbl())?2:1; let total=0, crits=0;
+      const mult=isH?1.55:1.0, cBonus=isH?0.15:0, cMult=getCritMult();
+      for(let s=0;s<strikes;s++){
+        let dmg=Math.max(1,Math.floor((getAtk()+Math.floor(Math.random()*4)-1)*mult));
+        if(Math.random()<Math.min(0.9,getCrit()+cBonus)){dmg=Math.floor(dmg*cMult);crits++;}
+        total+=dmg;
+        addSlotExp('w',isH?2:1);
+      }
+      if(p.vamp>0)p.hp=Math.min(p.mhp,p.hp+p.vamp);
+      en.h-=total;
+      msg((crits?"💥 <b>КРИТ!</b> ":"")+(strikes>1?"⚡ <b>Двойной удар!</b> ":"")+"По цели <b>"+en.n+"</b> нанесено <b>"+total+"</b> урона!");
+    }
+  }
+  if(en.h<=0){
+    onEnemyKilled(en);
+    if(!enemies.some(x=>x.h>0)){
+      regenMana(); p.poison=0; p.reflect=false; enemies=new Array(); tgtIdx=0; if(md!='prof')md='ex';
+      saveGame(); ui(); btn(); return;
+    }
+    tgtIdx=enemies.findIndex(x=>x.h>0);
+  }
+  saveGame(); ui(); btn();
+}
+function usePot(i){
+  if(potCd>0){msg("⏳ Зелье перезаряжается ("+potCd+" сек.)");return;}
+  if(!p.pots||p.pots.length==0)return;
+  const idx=(typeof i==='number')?i:0, pt=p.pots.at(idx);
+  if(!pt)return;
+  p.idleHits=0;
+  if((pt.type=='hp'||pt.type=='hp2')&&md!='cb'){msg("❌ Зелья лечения можно использовать только в бою!");return;}
+  if((pt.type=='mp'||pt.type=='mp2')&&p.mmp==0){msg("❌ Твоему классу не нужна мана.");return;}
+  if(pt.type=='raw'){msg("❌ Грубое зелье нельзя пить — оно нужно для варки защиты от огня.");return;}
+  if((pt.type=='poi'||pt.type=='ref')&&md!='cb'){msg("❌ Это зелье применяется только в бою!");return;}
+  if((pt.cnt||1)>1)pt.cnt--; else p.pots.splice(idx,1);
+  msg("🧪 Использовать: "+pt.n,1);
+  if(pt.type=='hp'){
+    const h=pt.val+p.potBonus; p.hp=Math.min(p.mhp,p.hp+h);
+    msg("❤️ Восстановлено <b>+"+h+" HP</b>!");
+  }else if(pt.type=='hp2'){
+    const h=pt.val+p.potBonus; p.buffs.hp2={rem:120}; recalcPools(false); p.hp=Math.min(p.mhp,p.hp+h);
+    msg("❤️ Восстановлено <b>+"+h+" HP</b> и получено <b>+20 к макс. HP на 2 мин.</b>!");
+  }else if(pt.type=='mp'){
+    p.mp=Math.min(p.mmp,p.mp+pt.val);
+    msg("💧 Восстановлено <b>+"+pt.val+" маны</b>!");
+  }else if(pt.type=='mp2'){
+    p.buffs.mp2={rem:120}; recalcPools(false); p.mp=Math.min(p.mmp,p.mp+pt.val);
+    msg("💧 Восстановлено <b>+"+pt.val+" маны</b> и получено <b>+20 к макс. MP на 2 мин.</b>!");
+  }else if(pt.type=='poi'){
+    if(!enemies.at(tgtIdx)||enemies.at(tgtIdx).h<=0)tgtIdx=enemies.findIndex(x=>x.h>0);
+    const en=enemies.at(tgtIdx);
+    if(en){en.poi={dps:pt.val,sec:20};msg("☠️ Ты применил <b>"+pt.n+"</b> на <b>"+en.n+"</b> ("+pt.val+" урона/сек. на 20 сек., до 1 HP)!");}
+  }else if(pt.type=='ref'){
+    p.reflect=true;
+    msg("🪞 <b>Зелье отражения активировано!</b> До конца боя 60% входящего урона возвращается врагу!");
+  }else if(pt.type=='fire'){
+    p.buffs.fire={rem:3600};
+    msg("🔥 <b>Защита от огня активирована на 1 час!</b> (-30% урона от огня и 15% шанс среза Огненного колокольчика)");
+  }else if(pt.type=='god'){
+    p.buffs.god={rem:3600}; recalcPools(false);
+    msg("🌟 <b>Эликсир возвышения активирован на 1 час!</b> (+5 ко всем характеристикам)");
+  }
+  startPotCd(); saveGame(); ui(); btn();
+}
+function run(){
+  msg("🏃 Сбежать",1);
+  p.idleHits=0;
+  if(Math.random()<getRun()){
+    const activeEn=enemies.find(x=>x.h>0);
+    if(activeEn&&activeEn.thief&&p.flData.thief){p.flData.thief.hp=activeEn.h;p.flData.thief.stolen=activeEn.stolen;}
+    msg("💨 Ты успешно сбежал в соседний проход!");p.poison=0;p.reflect=false;enemies=new Array();tgtIdx=0;md='ex';
+  }else{
+    const attacker=enemies.find(x=>x.h>0)||enemies.at(0);
+    const ed=attacker?Math.max(1,attacker.a-(attacker.mag?getMDef():getDef())):1;
+    p.hp-=ed; msg("❌ Не вышло! Получено "+ed+" урона.");
+    if(p.hp<=0){
+      const eliteMsg=(attacker&&attacker.elite)?("<br>"+mutStat(-1)):"";
+      deathToZero(eliteMsg);
+    }
+  }
+  saveGame(); ui(); btn();
+}
+function openMdl(id,st){
+  if(st&&id=='alch'&&p.rkey!='dwarf'){msg("❌ Алхимия и варка зелий доступны только <b>Гномам-зельеварам</b>!");return;}
+  if(!st&&id=='bag')pickBeltSlot=null;
+  document.getElementById(id).style.display=st?'flex':'none';
+  if(st&&id=='bag'){document.getElementById('actbar').innerHTML='<span style="color:#8a8070">Нажми на слот, стат или предмет</span>';renderBag();}
+  if(st&&id=='alch')renderAlch();
+  if(st&&id=='mkt')renderMkt();
+  if(st&&id=='trd')renderTrd();
+  if(st&&id=='alt'){altPrayMin=(p.d===0)?60:20;renderAlt();}
+}
+function setTab(t){curTab=t;new Array('all','eq','pot','res').forEach(x=>document.getElementById('t-'+x).classList.toggle('act',x==t));renderBag();}
+function slHtml(ic,pl,lv,fn,cls){
+  const idx=Math.min(5,Math.floor((lv-1)/4));
+  const bg=new Array('radial-gradient(circle at 40% 40%,#3a3a3e,#18181a)','radial-gradient(circle at 40% 40%,#5c3a24,#21130b)','radial-gradient(circle at 40% 40%,#2d4e6e,#121f2e)','radial-gradient(circle at 40% 40%,#583275,#20102e)','radial-gradient(circle at 40% 40%,#7a2228,#2b0a0d)','radial-gradient(circle at 40% 40%,#96282e,#360b0f)');
+  const br=new Array('#636369','#b87333','#5dade2','#af7ac5','#e06666','#f5b041');
+  return '<div class="dsl '+(cls||'')+'" style="background:'+bg.at(idx)+';border-color:'+br.at(idx)+'" onclick="'+fn+'">'+ic+'<span class="pl">+'+pl+'</span><span class="lv">Lv'+lv+'</span></div>';
+}
+function takeOne(i,cnt){
+  const it=p.inv.at(i), n=cnt||1;
+  if((it.cnt||1)>n)it.cnt-=n; else p.inv.splice(i,1);
+  return it;
+}
+function stRow(k,nm,val){
+  const b=(p.pts||0)>0?'<button class="sbtn" onclick="addStat(\''+k+'\')">+</button>':'';
+  return '<div class="srow" onclick="inspStat(\''+k+'\')" style="cursor:pointer"><span>'+nm+': <b>'+val+'</b></span>'+b+'</div>';
+}
+function renderBag(){
+  ensureStats();
+  document.getElementById('dtitle').innerText=(p.name||'Герой')+' • Ур. '+p.lvl;
+  document.getElementById('ig').innerText=p.g;
+  const resList=new Array();
+  Object.keys(HERB_META).forEach(k=>{if((p.herbs[k]||0)>0)resList.push({kind:'herb',k,n:HERB_META[k].n,ic:HERB_META[k].ic,cnt:p.herbs[k]});});
+  document.getElementById('icnt').innerText=(p.inv.length+p.pots.length+resList.length)+'/30';
+  const e=p.eq;
+  document.getElementById('dslots').innerHTML=slHtml(ICO.ear,e.ear.p,e.ear.t+1,"insp('ear')")+slHtml(ICO.helm,e.helm.p,e.helm.t+1,"insp('helm')")+slHtml(ICO.belt,e.belt.p,e.belt.t+1,"insp('belt')")+slHtml(ICO.gloves,e.gloves.p,e.gloves.t+1,"insp('gloves')")+slHtml(ICO.armor,e.a.p,e.a.t+1,"insp('a')")+slHtml(ICO.boots,e.boots.p,e.boots.t+1,"insp('boots')")+slHtml(ICO.ring,e.ring.p,e.ring.t+1,"insp('ring')")+slHtml(ICO.neck,e.neck.p,e.neck.t+1,"insp('neck')")+slHtml(ICO.ring,e.ring.p,e.ring.t+1,"insp('ring')");
+  const isTwo=GEAR_DB[p.rkey].two&&!p.wWar, wic=(p.rkey=='dwarf'&&p.wWar)?'hammer':GEAR_DB[p.rkey].wic;
+  document.getElementById('dhands').innerHTML=isTwo?slHtml(ICO[wic],e.w.p,e.w.t+1,"insp('w')")+slHtml(ICO[wic],e.w.p,e.w.t+1,"insp('w')",'dual'):(p.rkey=='dwarf'?slHtml(ICO[wic],e.w.p,e.w.t+1,"insp('w')")+slHtml(ICO.shield,e.s.p,e.s.t+1,"insp('s')"):slHtml(ICO[wic],e.w.p,e.w.t+1,"insp('w')")+slHtml(ICO[GEAR_DB[p.rkey].o.ic],0,1,"insp('o')"));
+  let st=(p.pts>0?'<div style="color:#81c784;font-weight:bold;margin-bottom:2px">✨ Очки статов: '+p.pts+'</div>':'');
+  st+=stRow('str','💪 Сила',effStat('str'))+stRow('dex','🏹 Ловк',effStat('dex'))+stRow('wis','🔮 Мудр',effStat('wis'))+stRow('luk','🍀 Удача',effStat('luk'))+stRow('con','❤️ Вын',effStat('con'));
+  if(p.rkey=='dwarf')st+=stRow('def','🛡️ Защита',p.st.def);
+  const pct=p.lvl>=100?100:Math.min(100,Math.floor(p.exp/p.nexp*100));
+  st+='<div style="margin-top:3px;border-top:1px solid #2e2820;padding-top:2px">Крит: <b>'+Math.floor(getCrit()*100)+'%</b> (x'+getCritMult().toFixed(2)+')<br>Укл: <b>'+Math.floor(getDodge()*100)+'%</b> • Опыт: <b>'+pct+'%</b></div>';
+  const unl=(RACE_PASSIVES[p.rkey]||new Array()).filter(x=>p.lvl>=x.lv);
+  if(unl.length>0)st+='<div style="color:#ffd54f;margin-top:2px">🌟 '+unl.map(x=>x.n).join(', ')+'</div>';
+  document.getElementById('dstats').innerHTML=st;
+  let list=new Array();
+  if(curTab=='all'||curTab=='eq')p.inv.filter(x=>x.kind=='scr').forEach(it=>list.push({t:'inv',idx:p.inv.indexOf(it),it}));
+  if(curTab=='all'||curTab=='pot')p.pots.forEach((pt,idx)=>list.push({t:'pot',idx,it:pt}));
+  if(curTab=='all'||curTab=='res'){p.inv.filter(x=>x.kind=='rec'||x.kind=='shard'||x.kind=='tp'||x.kind=='key').forEach(it=>list.push({t:'inv',idx:p.inv.indexOf(it),it}));resList.forEach(h=>list.push({t:'herb',it:h}));}
+  let gh='';
+  for(let i=0;i<30;i++){
+    const el=list.at(i);
+    if(el){
+      if(el.t=='pot'){
+        const cTxt=(el.it.cnt||1)>1?('x'+el.it.cnt):'x1';
+        gh+='<div class="isl r1" onclick="selPot('+el.idx+')"><span class="toptag">'+(el.it.tag||'Зелье')+'</span>'+ICO[el.it.ic||'pot_hp']+'<span class="cnt">'+cTxt+'</span></div>';
+      }else if(el.t=='inv'){
+        const cTxt=(el.it.cnt||1)>1?('x'+el.it.cnt):'';
+        if(el.it.kind=='shard')gh+='<div class="isl r3" onclick="selInv('+el.idx+')"><span class="toptag">+60</span>'+ICO.shard+'<span class="cnt">'+cTxt+'</span></div>';
+        else if(el.it.kind=='tp')gh+='<div class="isl r2" onclick="selInv('+el.idx+')"><span class="toptag">ТП</span>'+ICO.tp+'<span class="cnt">'+cTxt+'</span></div>';
+        else if(el.it.kind=='key')gh+='<div class="isl r4" onclick="selInv('+el.idx+')"><span class="toptag">Ключ</span>'+ICO.key+'<span class="cnt">'+cTxt+'</span></div>';
+        else if(el.it.kind=='rec')gh+='<div class="isl r2" onclick="selInv('+el.idx+')"><span class="toptag">Рец</span>'+ICO.rec+'<span class="cnt">'+cTxt+'</span></div>';
+        else{
+          const sTag=el.it.sub=='w'?'Оруж':(el.it.sub=='a'?'Брон':'Бижа');
+          gh+='<div class="isl '+(el.it.bless?'r4':'r2')+'" onclick="selInv('+el.idx+')"><span class="toptag">'+sTag+'</span>'+ICO.scr+'<span class="cnt">'+cTxt+'</span></div>';
+        }
+      }else{
+        gh+='<div class="isl r1" onclick="selHerb(\''+el.it.k+'\')">'+ICO[el.it.ic]+'<span class="cnt">x'+el.it.cnt+'</span></div>';
+      }
+    }else gh+='<div class="isl em"></div>';
+  }
+  document.getElementById('igrid').innerHTML=gh;
+}
+function inspStat(k){
+  const m={str:'💪 <b>Сила</b>: +10 HP (и +2 к урону у Орка и Гнома)',dex:'🏹 <b>Ловкость</b>: +1.2% крита и +1% уклонения (+2 к урону у Эльфа)',wis:'🔮 <b>Мудрость</b>: +10 маны и бонус к М.Защ за единицу',luk:'🍀 <b>Удача</b>: шанс дропа, золота, заточки, двойных реагентов и крит-варки',con:'❤️ <b>Выносливость</b>: +10 к макс. HP за единицу',def:'🛡️ <b>Защита (Гном)</b>: +1 к Ф.Защ и М.Защ за единицу'};
+  document.getElementById('actbar').innerHTML='<span>'+m[k]+'</span>';
+}
+function insp(s){
+  if(s=='o'){document.getElementById('actbar').innerHTML='<span><b>'+GEAR_DB[p.rkey].o.n+'</b></span>';return;}
+  const it=curIt(s), sl=p.eq[s];
+  if(s=='belt'){
+    const prg=it.req>0?(' • Прогресс: <b>'+sl.h+'/'+it.req+'</b>'):' • <b>MAX</b>';
+    document.getElementById('actbar').innerHTML='<span><b>'+it.n+'</b> (Открыто слотов: <b>'+it.slots+'/8</b>)'+prg+'</span>';
+    return;
+  }
+  const val=s=='w'?(it.v+wEnchAtk(sl.p)):(it.v+sl.p*2);
+  const stTag=(s=='w'?'⚔️':(new Array('neck','ear','ring').includes(s)?'🔮':'🛡️'))+val;
+  const evoB=(it.stB||0)>0?(' • +'+it.stB+' ко всем статам'):'';
+  const prg=it.req>0?(' • Прогресс: <b>'+sl.h+'/'+it.req+'</b>'):' • <b>MAX</b>';
+  document.getElementById('actbar').innerHTML='<span><b>'+it.n+'</b> +' +sl.p+' ('+stTag+')'+evoB+prg+'</span>';
+}
+function bindBelt(pIdx,sIdx){
+  const pt=p.pots.at(pIdx);
+  if(!pt||sIdx>=getBeltSlots())return;
+  p.belt.splice(sIdx,1,{n:pt.n,type:pt.type,val:pt.val});
+  saveGame(); renderBelt();
+  document.getElementById('actbar').innerHTML='<span style="color:#81c784">🎽 <b>'+pt.n+'</b> закреплено в слоте пояса №'+(sIdx+1)+'!</span>';
+}
+function selPot(i){
+  const pt=p.pots.at(i);
+  if(!pt)return;
+  if(pickBeltSlot!==null){
+    const s=pickBeltSlot; pickBeltSlot=null;
+    bindBelt(i,s); openMdl('bag',false);
+    return;
+  }
+  const maxS=getBeltSlots();
+  let bBtns='';
+  for(let s=0;s<maxS;s++)bBtns+='<button style="padding:2px 5px;font-size:10px" onclick="bindBelt('+i+','+s+')">Сл.'+(s+1)+'</button> ';
+  const isHeal=(pt.type=='hp'||pt.type=='hp2');
+  const canUseNow=(potCd<=0)&&(!isHeal||md=='cb');
+  const useLbl=potCd>0?('Откат '+potCd+'с'):((isHeal&&md!='cb')?'Только в бою':'Применить');
+  document.getElementById('actbar').innerHTML='<span><b>'+pt.n+'</b> (x'+(pt.cnt||1)+')</span><div><button class="pr" style="padding:3px 7px;font-size:11px" '+(canUseNow?'':'disabled')+' onclick="usePot('+i+');openMdl(\'bag\',false)">'+useLbl+'</button> <button class="dg" style="padding:3px 7px;font-size:11px" onclick="p.pots.splice('+i+',1);saveGame();ui();btn();renderBag()">Выкинуть</button></div><div style="width:100%;font-size:10px;color:#c9a654">🎽 На пояс: '+bBtns+'</div>';
+}
+function selHerb(k){
+  const hm=HERB_META[k];
+  document.getElementById('actbar').innerHTML='<span><b>'+hm.n+'</b> ('+(p.herbs[k]||0)+' шт.) — алхимический ингредиент</span>';
+}
+function selInv(i){
+  const it=p.inv.at(i);
+  if(!it)return;
+  const cStr=' ('+(it.cnt||1)+' шт.)';
+  if(it.kind=='rec'){
+    const r=RECIPES.find(x=>x.id==it.id), desc=r?(' — '+r.txt):'';
+    if(p.rkey!='dwarf'){
+      document.getElementById('actbar').innerHTML='<span>📜 <b>'+it.n+'</b>'+cStr+' — <i style="color:#e57373">изучать рецепты умеет только Гном-зельевар (продай в Лавке)</i></span><button class="gr" style="padding:3px 8px;font-size:11px" disabled>Только Гном</button>';
+    }else{
+      document.getElementById('actbar').innerHTML='<span>📜 <b>'+it.n+'</b>'+cStr+desc+'</span><button class="gr" style="padding:3px 8px;font-size:11px" onclick="learnRec('+i+')">Изучить</button>';
+    }
+  }else if(it.kind=='tp'){
+    document.getElementById('actbar').innerHTML='<span>🌀 <b>'+it.n+'</b>'+cStr+' — переносит в Убежище (Этаж 0)</span><button class="pr" style="padding:3px 8px;font-size:11px" onclick="useTp('+i+')">Телепорт</button>';
+  }else if(it.kind=='key'){
+    document.getElementById('actbar').innerHTML='<span>🗝️ <b>'+it.n+'</b>'+cStr+' — открывает соответствующий сундук в тупике ответвления</span>';
+  }else if(it.kind=='shard'){
+    document.getElementById('actbar').innerHTML='<span>💎 <b>Осколок (+60)</b>'+cStr+':</span><div><button class="up" style="padding:3px 6px;font-size:10.5px" onclick="useShard('+i+',\'w\')">⚔️ Оружие</button> <button class="up" style="padding:3px 6px;font-size:10.5px" onclick="useShard('+i+',\'a\')">🛡️ Броня</button> <button class="up" style="padding:3px 6px;font-size:10.5px" onclick="useShard('+i+',\'j\')">🔮 Бижа</button></div>';
+  }else{
+    document.getElementById('actbar').innerHTML='<span>📜 <b>'+it.n+'</b>'+cStr+'</span><button class="up" style="padding:3px 8px;font-size:11px" onclick="enchant('+i+')">Точить</button>';
+  }
+}
+function useTp(i){
+  if(md=='cb'){msg("❌ Нельзя использовать телепорт прямо в бою!");openMdl('bag',false);return;}
+  if(p.d===0){msg("ℹ️ Ты уже находишься в Убежище на 0-м этаже.");openMdl('bag',false);return;}
+  takeOne(i,1); p.d=0; hubLoc='well'; p.flData={main:0,side:0,branch:null,boss:false,steps:0,looted:{},chestTier:null,chestOpened:false,thief:null}; hasTrader=false;
+  openMdl('bag',false);
+  msg("🌀 Открылась арка перехода, и из портала вылезла мощная рука архимага пространства и выдернула тебя прямо на нулевой этаж, а когда ты появился на нулевом этаже, Архимаг усмехнулся и растворился в пустоте.");
+  saveGame(); ui(); btn();
+}
+function useShard(i,t){
+  takeOne(i,1);
+  const aPool=p.rkey=='dwarf'?new Array('a','helm','gloves','boots','s','belt'):new Array('a','helm','gloves','boots','belt');
+  const jPool=new Array('neck','ear','ring');
+  const rk=t=='w'?'w':(t=='a'?aPool.at(Math.floor(Math.random()*aPool.length)):jPool.at(Math.floor(Math.random()*3)));
+  addSlotExp(rk,60);
+  msg("💎 Влито +60 прогресса в <b>"+curIt(rk).n+"</b>!");
+  saveGame(); ui(); renderBag(); document.getElementById('actbar').innerHTML='<span style="color:#ce93d8">Осколок применён!</span>';
+}
+function learnRec(i){
+  if(p.rkey!='dwarf'){msg("❌ Изучать алхимические рецепты умеет только <b>Гном-зельевар</b>!");return;}
+  const it=takeOne(i,1);
+  if(!p.rec.includes(it.id)){p.rec.push(it.id);msg("📖 Изучен рецепт: <b>"+it.n+"</b>!");}
+  saveGame(); renderBag(); document.getElementById('actbar').innerHTML='<span style="color:#81c784">Изучено!</span>';
+}
+function enchantChance(nextLv,lukB){
+  let base=100;
+  if(nextLv===1)base=100;else if(nextLv===2)base=95;else if(nextLv===3)base=90;
+  else base=Math.max(10,60-(nextLv-4)*5);
+  return Math.min(100,base+lukB);
+}
+function enchant(i){
+  ensureStats();
+  const it=p.inv.at(i);
+  if(!it)return;
+  const aPool=p.rkey=='dwarf'?new Array('a','helm','gloves','boots','s','belt'):new Array('a','helm','gloves','boots','belt');
+  const jPool=new Array('neck','ear','ring');
+  const rk=it.sub=='w'?'w':(it.sub=='a'?aPool.at(Math.floor(Math.random()*aPool.length)):jPool.at(Math.floor(Math.random()*3)));
+  const sl=p.eq[rk], cur=sl.p||0;
+  if(cur>=10){msg("✨ <b>"+curIt(rk).n+"</b> уже заточено на максимум (+10)!");return;}
+  takeOne(i,1);
+  const lukBonus=Math.max(0,effStat('luk')-5);
+  const chance=enchantChance(cur+1,lukBonus);
+  if(Math.random()*100<chance){
+    sl.p=cur+1; recalcPools(false);
+    msg("✨ <b>Успех!</b> <b>"+curIt(rk).n+"</b> заточено до <b>+"+sl.p+"</b> (шанс "+chance+"%)!");
+  }else{
+    if(it.bless)msg("🛡️ <b>Неудача!</b> Благословенная заточка сохранила +"+cur+"!");
+    else{sl.p=0;recalcPools(false);msg("💥 <b>Неудача!</b> Заточка <b>"+curIt(rk).n+"</b> слетела на 0!");}
+  }
+  saveGame(); ui(); renderBag(); document.getElementById('actbar').innerHTML='';
+}
+function alchReq(lv){return 300*Math.pow(2,lv-1);}
+function renderAlch(){
+  ensureStats();
+  const lukB=Math.max(0,(effStat('luk')-5)*1.5);
+  const profB=(p.profId=='alch')?15:0;
+  const critCh=Math.min(60,5+lukB);
+  const req=alchReq(p.alchLv);
+  const rawSt=p.pots.find(x=>x.type=='raw');
+  const rawCnt=rawSt?(rawSt.cnt||1):0;
+  let h='<div style="font-size:11.5px;color:#a89f91">Мастерство: <b>Ур. '+p.alchLv+'</b> ('+p.alchExp.toFixed(1)+'/'+req+') • Энергия: <b style="color:#ffd54f">⚡ '+p.en+'/100</b><br>Крит-варка (x3): <b>'+critCh.toFixed(1)+'%</b> • Грубое зелье: <b>'+rawCnt+' шт.</b></div>';
+  RECIPES.filter(r=>p.rec.includes(r.id)).forEach(r=>{
+    const ch=Math.min(98,(r.ch||75)+profB+Math.floor(lukB));
+    const hasIng=Object.keys(r.ing).every(k=>(p.herbs[k]||0)>=r.ing[k]);
+    const hasRaw=!r.needRaw||rawCnt>=r.needRaw;
+    const lvOk=p.alchLv>=(r.lv||1);
+    const ok=hasIng&&hasRaw&&lvOk&&p.mp>=(r.mp||15)&&p.en>=1;
+    const lockTxt=!lvOk?(' (Нужен '+r.lv+' ур. мастерства)'):(' (шанс '+ch+'%)');
+    h+='<div class="card"><div><b>🧪 '+r.n+lockTxt+'</b><div style="font-size:11px;color:#9e9587">'+r.txt+'</div></div><button class="gr" '+(ok?'':'disabled')+' onclick="craft(\''+r.id+'\')">Сварить</button></div>';
+  });
+  document.getElementById('alch-list').innerHTML=h;
+}
+function craft(id){
+  ensureStats();
+  const r=RECIPES.find(x=>x.id==id), mpCost=r.mp||15;
+  if(!r||p.alchLv<(r.lv||1)||p.mp<mpCost||p.en<1)return;
+  if(!Object.keys(r.ing).every(k=>(p.herbs[k]||0)>=r.ing[k]))return;
+  if(r.needRaw){
+    const ri=p.pots.findIndex(x=>x.type=='raw');
+    if(ri<0)return;
+    if((p.pots.at(ri).cnt||1)>1)p.pots.at(ri).cnt--; else p.pots.splice(ri,1);
+  }
+  const lukB=Math.max(0,(effStat('luk')-5)*1.5);
+  const profB=(p.profId=='alch')?15:0;
+  const ch=Math.min(98,(r.ch||75)+profB+Math.floor(lukB));
+  const critCh=Math.min(60,5+lukB);
+  p.mp-=mpCost;
+  Object.keys(r.ing).forEach(k=>p.herbs[k]-=r.ing[k]);
+  if(Math.random()*100<ch){
+    if(p.en===100)p.enTs=Date.now();
+    p.en=Math.max(0,p.en-1);
+    const isCrit=(Math.random()*100<critCh);
+    const cnt=isCrit?3:1;
+    let outName=r.n, outVal=r.val;
+    if(r.type=='poi'){
+      const qNames=new Array("Яд худшего качества","Плохой яд","Нормальный яд","Хороший яд","Отличный яд");
+      const qDps=new Array(8,11,15,20,26);
+      const qi=Math.min(4,Math.max(0,p.alchLv-1));
+      outName=qNames.at(qi); outVal=qDps.at(qi);
+    }
+    addPot({n:outName,tag:r.tag,ic:r.ic,type:r.type,val:outVal},cnt);
+    p.alchExp=Math.round((p.alchExp+0.5*cnt)*10)/10;
+    let upMsg="";
+    while(p.alchExp>=alchReq(p.alchLv)){
+      p.alchExp=Math.round((p.alchExp-alchReq(p.alchLv))*10)/10;
+      p.alchLv++;
+      upMsg+=" 🌟 <b>Мастерство зельевара повышено до "+p.alchLv+" уровня!</b>";
+    }
+    msg("⚗️ "+(isCrit?"🔥 <b>КРИТ-ВАРКА (x"+cnt+")!</b> ":"<b>Успех!</b> ")+"Сварено: <b>"+outName+"</b> ("+cnt+" шт.)."+upMsg);
+  }else{
+    msg("💨 <b>Неудача при варке!</b> Ингредиенты и "+mpCost+" MP потрачены, энергия сохранена (шанс был "+ch+"%).");
+  }
+  saveGame(); ui(); btn(); renderAlch();
+}
+function renderAlt(){
+  const gInfo=GODS[p.rkey]||GODS.orc;
+  const mins=altPrayMin||20;
+  document.getElementById('alt-hdr').innerText=(p.d===0?'⛪ Храм Изгнанников':'⛩️ Алтарь')+' — Молитва '+gInfo.name;
+  let h='<div style="font-size:11.5px;color:#a89f91">Ты преклоняешь колени перед иконой и возносишь молитву <b>'+gInfo.title+'</b>.<br>Длительность молитвы здесь: <b>'+mins+' мин.</b> ➔ благословение на <b>1 час</b> (идёт только в игре):</div>';
+  if(p.pray&&Date.now()<p.pray.end){
+    const mLeft=Math.ceil((p.pray.end-Date.now())/60000);
+    h+='<div class="card"><span>🙏 Идёт молитва <b>'+gInfo.name+'</b>: <b>'+ALTAR_BUFFS[p.pray.type].n+'</b> (осталось '+mLeft+' мин.)</span></div>';
+  }else{
+    new Array('str','dex','def','luk').forEach(k=>{
+      h+='<div class="card"><div><b>🙏 Молитва '+gInfo.name+': '+ALTAR_BUFFS[k].short+'</b><div style="font-size:11px;color:#9e9587">'+mins+' мин. молитвы -> дар бога на 1 час</div></div><button class="gr" onclick="startPray(\''+k+'\')">Молиться</button></div>';
+    });
+  }
+  document.getElementById('alt-list').innerHTML=h;
+}
+function startPray(k){
+  const gInfo=GODS[p.rkey]||GODS.orc;
+  const mins=altPrayMin||20;
+  p.pray={type:k,end:Date.now()+mins*60000};
+  msg((p.d===0?"⛪ ":"⛩️ ")+"Ты преклонил колени у Алтаря и начал молитву <b>"+gInfo.name+"</b>: <b>"+ALTAR_BUFFS[k].short+"</b> ("+mins+" мин.).",0,'sf');
+  saveGame(); ui(); renderAlt();
+}
+function buyPotTest(type,fromTrd){
+  const cost=(type=='raw')?120:10;
+  if(p.g<cost)return;
+  p.g-=cost;
+  if(type=='hp')addPot({n:"Зелье лечения I ур.",tag:"Леч I",ic:"pot_hp",type:'hp',val:30},1);
+  else if(type=='mp')addPot({n:"Зелье маны I ур.",tag:"Мана I",ic:"pot_mp",type:'mp',val:25},1);
+  else addPot({n:"Грубое зелье",tag:"Грубое",ic:"pot_raw",type:'raw',val:0},1);
+  msg("🧪 Куплено: <b>"+(type=='raw'?'Грубое зелье':'зелье I ур.')+"</b> ("+cost+"💰).");
+  saveGame(); ui(); btn(); if(fromTrd)renderTrd(); else renderMkt();
+}
+function updSl(uid,pr){
+  const el=document.getElementById('rng-'+uid);
+  const v=parseInt(el.value,10);
+  document.getElementById('lbl-'+uid).innerText=v+' шт. = '+(v*pr)+'💰';
+}
+function sellInvSlider(i,uid,pr,fromTrd){
+  const v=parseInt(document.getElementById('rng-'+uid).value,10);
+  if(!v||v<=0)return;
+  takeOne(i,v); p.g+=v*pr; saveGame(); ui(); btn();
+  if(fromTrd)renderTrd(); else renderMkt();
+}
+function sellPotSlider(i,uid,pr,fromTrd){
+  const pt=p.pots.at(i); if(!pt)return;
+  const v=Math.min(pt.cnt||1,parseInt(document.getElementById('rng-'+uid).value,10));
+  if(!v||v<=0)return;
+  if((pt.cnt||1)>v)pt.cnt-=v; else p.pots.splice(i,1);
+  p.g+=v*pr; saveGame(); ui(); btn();
+  if(fromTrd)renderTrd(); else renderMkt();
+}
+function sellHerbSlider(hk,uid,pr,fromTrd){
+  const v=Math.min(p.herbs[hk]||0,parseInt(document.getElementById('rng-'+uid).value,10));
+  if(!v||v<=0)return;
+  p.herbs[hk]-=v; p.g+=v*pr; saveGame(); ui();
+  if(fromTrd)renderTrd(); else renderMkt();
+}
+function buildSellList(fromTrd){
+  let h='<div style="font-size:11.5px;color:#c9a654">Твоё золото: <b>'+p.g+' 💰</b></div>';
+  if(!fromTrd&&mktMode=='market'){
+    h+='<div class="rcard" style="border-color:#5dade2;color:#e3f2fd">🎪 <b>Торговые палатки беглецов (Рынок игроков)</b><div style="font-size:11px;color:#b0bec5;margin-top:4px">Здесь беглецы из разных глубин Колодца выставляют редкие травы, заточки и ключи на обмен между игроками. При подключении общего сервера здесь появятся живые лоты других игроков!</div></div>';
+  }
+  h+='<div class="card"><div><b>🧪 Зелье лечения I ур. (+30 HP)</b></div><button class="gr" '+(p.g<10?'disabled':'')+' onclick="buyPotTest(\'hp\','+(fromTrd?'true':'false')+')">10💰</button></div>';
+  h+='<div class="card"><div><b>🧪 Зелье маны I ур. (+25 MP)</b></div><button class="gr" '+(p.g<10?'disabled':'')+' onclick="buyPotTest(\'mp\','+(fromTrd?'true':'false')+')">10💰</button></div>';
+  h+='<div class="card"><div><b>🏺 Грубое зелье</b><div style="font-size:11px;color:#9e9587">Основа для варки защиты от огня</div></div><button class="up" '+(p.g<120?'disabled':'')+' onclick="buyPotTest(\'raw\','+(fromTrd?'true':'false')+')">120💰</button></div>';
+  p.inv.forEach((it,i)=>{
+    if(it.kind=='shard'||it.kind=='key')return;
+    const ic=(it.kind=='tp')?'🌀 ':'📜 ';
+    const pr=(it.kind=='tp')?15:25;
+    const mx=it.cnt||1, uid='i'+i;
+    h+='<div class="scard"><div style="display:flex;justify-content:space-between"><span>'+ic+it.n+' (всего '+mx+')</span><b id="lbl-'+uid+'" style="color:#ffd54f">'+mx+' шт. = '+(mx*pr)+'💰</b></div>';
+    if(mx>1)h+='<input id="rng-'+uid+'" type="range" min="1" max="'+mx+'" value="'+mx+'" oninput="updSl(\''+uid+'\','+pr+')">';
+    else h+='<input id="rng-'+uid+'" type="hidden" value="1">';
+    h+='<button class="up" onclick="sellInvSlider('+i+',\''+uid+'\','+pr+','+(fromTrd?'true':'false')+')">Продать выбранное</button></div>';
+  });
+  p.pots.forEach((pt,i)=>{
+    const mx=pt.cnt||1, uid='p'+i, pr=(pt.type=='raw')?40:5;
+    h+='<div class="scard"><div style="display:flex;justify-content:space-between"><span>🧪 '+pt.n+' (всего '+mx+')</span><b id="lbl-'+uid+'" style="color:#ffd54f">'+mx+' шт. = '+(mx*pr)+'💰</b></div>';
+    if(mx>1)h+='<input id="rng-'+uid+'" type="range" min="1" max="'+mx+'" value="'+mx+'" oninput="updSl(\''+uid+'\','+pr+')">';
+    else h+='<input id="rng-'+uid+'" type="hidden" value="1">';
+    h+='<button class="up" onclick="sellPotSlider('+i+',\''+uid+'\','+pr+','+(fromTrd?'true':'false')+')">Продать выбранное</button></div>';
+  });
+  Object.keys(HERB_META).forEach(hk=>{
+    const mx=p.herbs[hk]||0;
+    if(mx>0){
+      const uid='h'+hk, pr=HERB_META[hk].pr||6;
+      h+='<div class="scard"><div style="display:flex;justify-content:space-between"><span>'+HERB_META[hk].n+' (всего '+mx+')</span><b id="lbl-'+uid+'" style="color:#ffd54f">'+mx+' шт. = '+(mx*pr)+'💰</b></div>';
+      if(mx>1)h+='<input id="rng-'+uid+'" type="range" min="1" max="'+mx+'" value="'+mx+'" oninput="updSl(\''+uid+'\','+pr+')">';
+      else h+='<input id="rng-'+uid+'" type="hidden" value="1">';
+      h+='<button class="up" onclick="sellHerbSlider(\''+hk+'\',\''+uid+'\','+pr+','+(fromTrd?'true':'false')+')">Продать выбранное</button></div>';
+    }
+  });
+  return h;
+}
+function renderMkt(){
+  document.getElementById('mkt-hdr').innerText=(mktMode=='market')?'🎪 Рыночная площадь (Палатки)':'💰 Лавка скупщика';
+  document.getElementById('mkt-list').innerHTML=buildSellList(false);
+}
+function renderTrd(){
+  let h='<div style="font-size:11.5px;color:#ce93d8">🧙 «Древние фолианты умений и припасы...»</div>';
+  if(!p.prof)h+='<div class="card"><span>Книги скиллов откроются после выбора профессии на 20 уровне.</span></div>';
+  else (BOOKS[p.rkey+'_'+p.profId]||new Array()).forEach(b=>{const owned=p.books.includes(b.id);h+='<div class="card"><div><b>📘 '+b.n+'</b><div style="font-size:11px;color:#9e9587">'+b.desc+'</div></div><button class="pr" '+(owned||p.g<b.cost?'disabled':'')+' onclick="buyBook(\''+b.id+'\')">'+(owned?'Изучено':b.cost+'💰')+'</button></div>';});
+  h+='<div style="font-size:11.5px;color:#a89f91;margin-top:4px">Лавка странника:</div>'+buildSellList(true);
+  document.getElementById('trd-list').innerHTML=h;
+}
+function buyBook(id){
+  const b=(BOOKS[p.rkey+'_'+p.profId]||new Array()).find(x=>x.id==id);if(!b||p.g<b.cost)return;p.g-=b.cost;p.books.push(id);
+  if(id=='b1'){p.batk+=4;p.dbl+=0.12;}if(id=='b2'){p.batk+=6;p.crit+=0.10;}if(id=='b3'){p.vamp=(p.vamp||0)+4;}
+  if(id=='w1'){p.bdef+=3;p.bHp=(p.bHp||0)+30;}if(id=='w2'){p.batk+=5;p.bdef+=2;}if(id=='w3'){p.bHp=(p.bHp||0)+40;p.bmdef+=3;}
+  if(id=='r1'){p.dodge+=0.14;}if(id=='r2'){p.crit+=0.18;}if(id=='r3'){p.dodge+=0.12;p.batk+=3;}
+  if(id=='l1'){p.dbl+=0.16;}if(id=='l2'){p.batk+=6;}if(id=='l3'){p.crit+=0.12;p.batk+=4;}
+  if(id=='a1'){p.bdef+=5;p.bmdef+=5;}if(id=='a2'){p.potBonus+=20;}if(id=='a3'){p.bMp=(p.bMp||0)+40;}
+  if(id=='d1'){p.batk+=5;p.bdef+=3;}if(id=='d2'){p.bdef+=5;p.bHp=(p.bHp||0)+35;}if(id=='d3'){p.bdef+=5;p.bmdef+=5;}
+  recalcPools(false);
+  msg("📘 Изучен боевой скилл: <b>"+b.n+"</b>!");saveGame();ui();renderTrd();
+}
+function btn(){
+  const k=document.getElementById('kb');
+  if(md=='race')k.innerHTML=previewKey?'<button class="gr" onclick="pickRace(\''+previewKey+'\')">✅ Выбрать расу</button><button onclick="init(true)">⬅️ Назад к выбору</button>':'<button class="fl" onclick="showRaceInfo(\'orc\')">🪓 Орк-воин<span class="sub">'+RACES.orc.short+'</span></button><button class="fl" onclick="showRaceInfo(\'elf\')">🏹 Эльф-лучник<span class="sub">'+RACES.elf.short+'</span></button><button class="fl" onclick="showRaceInfo(\'dwarf\')">🧪 Гном-зельевар<span class="sub">'+RACES.dwarf.short+'</span></button>';
+  if(md=='prof')k.innerHTML=PROFS[p.rkey].map(pr=>'<button class="up fl" onclick="pickProf(\''+pr.id+'\')">🌟 '+pr.name+'<span class="sub">'+pr.desc+'</span></button>').join('');
+  if(md=='ex'){
+    const f=p.flData, dis=busy?'disabled':'', isDw=(p.rkey=='dwarf');
+    const bagLbl='🎒 Инвентарь'+((p.pts||0)>0?' <b style="color:#81c784">(+'+p.pts+')</b>':'');
+    const herbBtn='<button '+(busy||!isDw?'disabled':'')+' onclick="gatherHerbs()">🌿 Срезать траву</button>';
+    const alchBtn='<button '+(busy||!isDw?'disabled':'')+' onclick="openMdl(\'alch\',true)">⚗️ Алхимия</button>';
+    let b='';
+    if(p.d==0){
+         if(hubLoc=='well'){
+     b+='<button class="pr" '+dis+' onclick="goToFloor(1)">⬇️ На 1 этаж</button>';
+     if((p.maxD||0)>1)b+='<button class="up" '+dis+' onclick="goToFloor('+p.maxD+')">⚡ На '+p.maxD+' этаж</button>';
+     else b+='<button class="gr" '+dis+' onclick="tapScene()">⛺ Костёр</button>';
+     if((p.maxD||0)>1)b+='<button class="gr fl" '+dis+' onclick="tapScene()">⛺ Отдохнуть у костра</button>';
+   }
+   if(isDw)b+='<button class="fl" '+dis+' onclick="openMdl(\'alch\',true)">⚗️ Алхимия гнома</button>';
+    }else if(isSafe(p.d)){
+      const gInfo=GODS[p.rkey]||GODS.orc;
+      b+='<button class="pr fl" '+dis+' onclick="go()">⬇️ Спуститься на '+(p.d+1)+' этаж</button>';
+      b+='<button class="gr" '+dis+' onclick="p.hp=p.mhp;p.mp=p.mmp;msg(\'⛺ Ты отдохнул у костра.\',1);saveGame();ui()">⛺ Отдохнуть</button><button class="up" '+dis+' onclick="openMdl(\'alt\',true)">🙏 Алтарь ('+gInfo.name+')</button>';
+      b+='<button class="pr" '+(busy||!isDw?'disabled':'')+' onclick="fillWater()">💧 Набрать воду</button>'+herbBtn;
+      b+='<button '+dis+' onclick="openMdl(\'bag\',true)">'+bagLbl+'</button>'+alchBtn;
+    }else{
+      if(f.boss){
+        b+='<button class="pr fl" '+dis+' onclick="go()">⬇️ Спуститься на '+(p.d+1)+' этаж (этаж зачищен)</button>';
+      }else{
+        if(f.branch===null){
+          b+='<button class="pr" '+dis+' onclick="stepMove(\'mf\')">⬆️ Шаг вперёд</button>';
+          if(f.main>0)b+='<button '+dis+' onclick="stepMove(\'mb\')">⬇️ 1 шаг обратно</button>';
+          else b+='<button disabled>🚪 Начало этажа</button>';
+          if(isBranchStep(f.main))b+='<button class="up fl" '+dis+' onclick="stepMove(\'enter\')">'+((f.main%2===0)?'➡️ Свернуть в правое ответвление':'⬅️ Свернуть в левое ответвление')+'</button>';
+        }else{
+          if(f.side<5)b+='<button class="pr" '+dis+' onclick="stepMove(\'sf\')">⬆️ Шаг вглубь</button>';
+          else b+='<button class="pr" disabled>🧱 Тупик</button>';
+          b+='<button '+dis+' onclick="stepMove(\'sb\')">↩️ 1 шаг обратно</button>';
+        }
+        b+='<button class="fl" disabled>🔒 Спуск на '+(p.d+1)+' этаж (убей Мини-босса)</button>';
+      }
+      b+=herbBtn+'<button disabled>🎽 Пояс выше</button><button '+dis+' onclick="openMdl(\'bag\',true)">'+bagLbl+'</button>'+alchBtn;
+    }
+    if(hasTrader)b+='<button class="up fl" '+dis+' onclick="openMdl(\'trd\',true)">🧙 Блуждающий торговец</button>';
+    k.innerHTML=b;
+  }
+  if(md=='cb'){
+    const hvDis=(p.cdHeavy||0)>0?'disabled':'';
+    const gdDis=(p.cdGuard||0)>0?'disabled':'';
+    const hvLbl=(p.cdHeavy||0)>0?('💥 Мощный ('+p.cdHeavy+'с)'):'💥 Мощный удар';
+    const gdLbl=(p.cdGuard||0)>0?('🛡️ Стойка ('+p.cdGuard+'с)'):'🛡️ Стойка защиты';
+    k.innerHTML='<button class="dg" onclick="hit(\'norm\')">⚔️ Ударить</button><button class="up" '+hvDis+' onclick="hit(\'heavy\')">'+hvLbl+'</button><button class="pr" '+gdDis+' onclick="hit(\'guard\')">'+gdLbl+'</button><button onclick="run()">🏃 Сбежать</button><button class="fl" onclick="openMdl(\'bag\',true)">🎒 Инвентарь / Настроить пояс</button>';
+  }
+}
+init(false);
+</script>
+</body>
+</html>

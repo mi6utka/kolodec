@@ -9,7 +9,13 @@
 *{box-sizing:border-box}
 body{background:#07080a;color:#efe8d8;font-family:'Segoe UI',sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0}
 .box{width:435px;max-width:100vw;height:100vh;max-height:850px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;background:#14161d;border:1px solid #3a332a;box-shadow:0 8px 32px rgba(0,0,0,.9)}
-.bg-art{position:absolute;inset:0;background-size:cover;background-position:center 52%;transform:scale(1.06);transition:background-image .35s ease;z-index:0}
+.bg-art{position:absolute;inset:0;background-size:100% 100%;background-position:center;transition:background-image .3s ease;z-index:0}
+#hotzones{position:absolute;inset:0;z-index:2;pointer-events:none}
+.hz{position:absolute;pointer-events:auto;cursor:pointer}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.tbtn{background:#211b14;border:1px solid #453827;border-radius:6px;padding:6px 2px;font-size:10.5px;font-weight:bold;color:#cbbba0;cursor:pointer;text-align:center}
+.tbtn.act{background:#5e4318;border-color:#e6c168;color:#fff3cd}
+.scard{background:#1e1913;border:1px solid #3d3326;border-radius:6px;padding:7px 9px;display:flex;flex-direction:column;gap:5px;font-size:12px}
 .bg-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,10,16,.84) 0%,rgba(8,10,16,.10) 30%,rgba(8,10,16,.18) 54%,rgba(8,10,16,.92) 84%,rgba(6,7,11,.98) 100%);pointer-events:none;z-index:1}
 .top-hud,.mid-stage,.bot-hud{position:relative;z-index:2}
 .hud-hero{background:linear-gradient(180deg,rgba(22,25,36,.92),rgba(14,16,24,.88));backdrop-filter:blur(4px);padding:6px 9px;border-bottom:1px solid rgba(212,175,55,.45);display:flex;gap:8px;align-items:center}
@@ -90,12 +96,20 @@ button:disabled{opacity:.38;cursor:not-allowed}
 .popbox{background:linear-gradient(180deg,#2b2419,#171410);border:2px solid #e2b04a;border-radius:8px;padding:16px;text-align:center;max-width:340px;box-shadow:0 0 24px rgba(226,176,74,.45)}
 .ecard{background:rgba(28,16,20,.92);border:1px solid #5c2830;border-radius:5px;padding:4px 7px;margin-bottom:3px;cursor:pointer}
 .ecard.tgt{border-color:#ffd54f;background:rgba(46,24,29,.96)}
+.bg-art{background-size:100% 100%!important;background-position:center!important;transform:none!important}
+#hotzones{position:absolute;inset:0;z-index:2;pointer-events:none}
+.hz{position:absolute;pointer-events:auto;cursor:pointer}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.tbtn{background:#211b14;border:1px solid #453827;border-radius:6px;padding:6px 2px;font-size:10.5px;font-weight:bold;color:#cbbba0;cursor:pointer;text-align:center}
+.tbtn.act{background:#5e4318;border-color:#e6c168;color:#fff3cd}
+.scard{background:#1e1913;border:1px solid #3d3326;border-radius:6px;padding:7px 9px;display:flex;flex-direction:column;gap:5px;font-size:12px}
 </style>
 </head>
 <body>
 <div class="box" id="gamebox">
   <div class="bg-art" id="bg-art"></div>
   <div class="bg-shade"></div>
+  <div id="hotzones"></div>
   <div class="top-hud">
     <div class="hud-hero">
       <div class="av-wrap" id="av-wrap" onclick="openMdl('bag',true)" style="cursor:pointer">
@@ -193,7 +207,8 @@ button:disabled{opacity:.38;cursor:not-allowed}
         <div class="ifoot"><span id="icnt">0/30</span><span>💰 <b id="ig">0</b></span></div>
       </div>
     </div>
-    <div class="actbar" id="actbar"><span style="color:#8a8070">Нажми на слот экипировки, стат или предмет</span></div>
+    <div class="sec-t"><span>💾 Резервное сохранение (перенос и онлайн)</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px"><button class="pr" onclick="exportSave()">📤 Скачать сейв</button><button class="up" onclick="document.getElementById('imp-file').click()">📥 Загрузить сейв</button><input type="file" id="imp-file" accept=".json,.txt" style="display:none" onchange="importSave(event)"></div>
   </div>
   <div class="mdl" id="alch"><div class="bh"><b style="font-size:12.5px;color:#81c784">⚗️ Алхимия (только Гном)</b><button style="padding:4px 8px;font-size:11.5px" onclick="openMdl('alch',false)">✖ Закрыть</button></div><div class="list" id="alch-list"></div></div>
   <div class="mdl" id="mkt"><div class="bh"><b id="mkt-hdr" style="font-size:12.5px;color:#e2b04a">🏪 Лавка / Рынок</b><button style="padding:4px 8px;font-size:11.5px" onclick="openMdl('mkt',false)">✖ Закрыть</button></div><div class="list" id="mkt-list"></div></div>
@@ -2021,6 +2036,184 @@ function btn(){
     k.innerHTML='<button class="dg" onclick="hit(\'norm\')">⚔️ Ударить</button><button class="up" '+hvDis+' onclick="hit(\'heavy\')">'+hvLbl+'</button><button class="pr" '+gdDis+' onclick="hit(\'guard\')">'+gdLbl+'</button><button onclick="run()">🏃 Сбежать</button><button class="fl" onclick="openMdl(\'bag\',true)">🎒 Инвентарь / Настроить пояс</button>';
   }
 }
+/* === МОДУЛЬ ОБНОВЛЕНИЙ (ЧАСТЬ 1/2) === */
+let marketLots=[
+  {id:'lot1',seller:'Торговец Бран',n:'Свиток заточки оружия',kind:'enc',slot:'weapon',bless:false,cnt:1,price:160},
+  {id:'lot2',seller:'Беглец Рен',n:'Медный ключ',kind:'key',tier:'copper',cnt:1,price:110},
+  {id:'lot3',seller:'Гном Двалин',n:'Огненный мох',kind:'herb',hkey:'fire',cnt:3,price:95}
+],mktMode='market',mktTab='buy',shopTab='buy',cartLots=[];
+
+function exportSave(){
+  if(!p)return;
+  const blob=new Blob([JSON.stringify({p:p,marketLots:marketLots},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='kolodec_save_'+(p.name||'hero')+'.json';a.click();
+}
+function importSave(ev){
+  const f=ev.target.files&&ev.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=function(){
+    try{
+      const d=JSON.parse(r.result);
+      if(!d||!d.p){alert('Неверный файл сохранения!');return;}
+      p=d.p;if(Array.isArray(d.marketLots))marketLots=d.marketLots;
+      saveGame();ui();btn();
+      alert('✅ Персонаж загружен!');
+    }catch(ex){alert('Ошибка чтения файла!');}
+  };
+  r.readAsText(f);ev.target.value='';
+}
+function updateHotzones(){
+  const hz=document.getElementById('hotzones');if(!hz)return;
+  if(!p||md!='ex'){hz.innerHTML='';return;}
+  if(p.d===0){
+    const loc=(typeof hubLoc!=='undefined')?hubLoc:'well';
+    if(loc=='well'){
+      hz.innerHTML='<div class="hz" title="Костёр беглецов" style="right:4%;bottom:18%;width:38%;height:26%" onclick="p.hp=p.mhp;p.mp=p.mmp;saveGame();ui();alert(\'⛺ Ты отдохнул у костра беглецов и полностью восстановил здоровье и ману!\')"></div>';
+    }else if(loc=='market'){
+      hz.innerHTML='<div class="hz" title="Палатки Рынка" style="left:2%;top:28%;width:46%;height:52%" onclick="mktMode=\'market\';mktTab=\'buy\';openMdl(\'mkt\',true)"></div>'+
+                   '<div class="hz" title="Магазин и Скупка" style="right:2%;top:28%;width:46%;height:52%" onclick="mktMode=\'shop\';shopTab=\'buy\';openMdl(\'mkt\',true)"></div>';
+    }else if(loc=='temple'){
+      hz.innerHTML='<div class="hz" title="Алтарь богов" style="left:20%;bottom:16%;width:60%;height:30%" onclick="openMdl(\'alt\',true)"></div>';
+    }else{hz.innerHTML='';}
+  }else{hz.innerHTML='';}
+}
+const _baseUi=ui;
+ui=function(){
+  _baseUi();
+  updateHotzones();
+  const bagMdl=document.getElementById('bag');
+  if(bagMdl&&!document.getElementById('save-bar')){
+    const mbd=bagMdl.querySelector('.mbd');
+    if(mbd){
+      const div=document.createElement('div');div.id='save-bar';
+      div.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px';
+      div.innerHTML='<button class="pr" onclick="exportSave()">📤 Скачать сейв</button><button class="up" onclick="document.getElementById(\'imp-file\').click()">📥 Загрузить сейв</button><input type="file" id="imp-file" accept=".json,.txt" style="display:none" onchange="importSave(event)">';
+      mbd.appendChild(div);
+    }
+  }
+};
+/* === МОДУЛЬ ОБНОВЛЕНИЙ (ЧАСТЬ 2/2) === */
+function renderCustomMarket(){
+  const l=document.getElementById('mkt-list');if(!l)return;
+  const hdr=document.querySelector('#mkt .mhdr span');
+  let h='<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:6px">'+
+        '<button class="'+(mktMode=='market'?'up':'')+'" onclick="mktMode=\'market\';renderCustomMarket()">🎪 Палатки Рынка</button>'+
+        '<button class="'+(mktMode=='shop'?'pr':'')+'" onclick="mktMode=\'shop\';renderCustomMarket()">🏪 Магазин и Скупка</button></div>';
+  if(mktMode=='market'){
+    if(hdr)hdr.innerText='🎪 Палатки Рынка (торговля игроков)';
+    h+='<div class="tabs" style="margin-bottom:6px">'+
+       '<div class="tbtn'+(mktTab=='buy'?' act':'')+'" onclick="mktTab=\'buy\';renderCustomMarket()">Купить</div>'+
+       '<div class="tbtn'+(mktTab=='sell'?' act':'')+'" onclick="mktTab=\'sell\';renderCustomMarket()">Продать</div>'+
+       '<div class="tbtn'+(mktTab=='list'?' act':'')+'" onclick="mktTab=\'list\';renderCustomMarket()">Выставить лот</div>'+
+       '<div class="tbtn'+(mktTab=='cart'?' act':'')+'" onclick="mktTab=\'cart\';renderCustomMarket()">Корзина ('+cartLots.length+')</div></div>';
+    if(mktTab=='buy'){
+      if(!marketLots.length)h+='<div class="card">На рынке пока нет активных лотов.</div>';
+      marketLots.forEach(lot=>{
+        const inC=cartLots.includes(lot.id);
+        h+='<div class="card"><div><b>'+lot.n+' x'+lot.cnt+'</b><br><span style="font-size:10.5px;color:#cbbba0">Продавец: '+lot.seller+' • '+lot.price+' зол.</span></div>'+
+           '<div style="display:flex;gap:4px"><button class="gr" onclick="buyLotNow(\''+lot.id+'\')">Купить</button>'+
+           '<button class="'+(inC?'up':'')+'" onclick="toggleCartLot(\''+lot.id+'\')">'+(inC?'✓':'+ Корзина')+'</button></div></div>';
+      });
+    }else if(mktTab=='sell'){
+      let any=false;
+      (p.bag||[]).forEach((it,idx)=>{
+        if(['enc','chest','key','shard','herb'].includes(it.kind)){
+          any=true;const val=it.kind=='enc'?120:it.kind=='chest'?100:it.kind=='key'?90:it.kind=='shard'?25:15;
+          h+='<div class="card"><div><b>'+it.n+' x'+it.cnt+'</b><br><span style="font-size:10.5px;color:#cbbba0">Скупщик Рынка: '+val+' зол./шт</span></div><button class="up" onclick="sellQuickMkt('+idx+','+val+')">Продать 1</button></div>';
+        }
+      });
+      if(!any)h+='<div class="card">Нет редких трофеев (заточек, сундуков, ключей, осколков или трав).</div>';
+    }else if(mktTab=='list'){
+      let any=false;
+      (p.bag||[]).forEach((it,idx)=>{
+        if(['enc','chest','key','shard','herb'].includes(it.kind)){
+          any=true;
+          h+='<div class="scard"><div><b>'+it.n+'</b> (в сумке: '+it.cnt+')</div><div style="display:grid;grid-template-columns:1fr 1fr auto;gap:4px">'+
+             '<input type="number" id="mq-'+idx+'" min="1" max="'+it.cnt+'" value="1"><input type="number" id="mp-'+idx+'" min="10" value="100">'+
+             '<button class="gr" onclick="postNewLot('+idx+')">Выставить</button></div></div>';
+        }
+      });
+      if(!any)h+='<div class="card">В рюкзаке нет предметов для выставления на рынок.</div>';
+    }else if(mktTab=='cart'){
+      const ch=marketLots.filter(x=>cartLots.includes(x.id));
+      if(!ch.length)h+='<div class="card">Корзина пуста.</div>';
+      else{
+        let sum=0;ch.forEach(lot=>{sum+=lot.price;h+='<div class="card"><div><b>'+lot.n+' x'+lot.cnt+'</b> • '+lot.price+' зол.</div><button class="dg" onclick="toggleCartLot(\''+lot.id+'\')">Убрать</button></div>';});
+        h+='<button class="gr fl" onclick="payCartAll()">💰 Купить всё из корзины ('+sum+' зол.)</button>';
+      }
+    }
+  }else{
+    if(hdr)hdr.innerText='🏪 Магазин и Скупка';
+    h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:6px">'+
+       '<div class="tbtn'+(shopTab=='buy'?' act':'')+'" onclick="shopTab=\'buy\';renderCustomMarket()">Купить припасы</div>'+
+       '<div class="tbtn'+(shopTab=='sell'?' act':'')+'" onclick="shopTab=\'sell\';renderCustomMarket()">Скупка добычи</div></div>';
+    if(shopTab=='buy'){
+      const st=[
+        {n:'Зелье лечения I ур.',pr:25,it:{kind:'pot',type:'hp',n:'Зелье лечения I ур.',val:30,cnt:1}},
+        {n:'Зелье маны I ур.',pr:25,it:{kind:'pot',type:'mp',n:'Зелье маны I ур.',val:25,cnt:1}},
+        {n:'Грубое зелье',pr:20,it:{kind:'raw',n:'Грубое зелье',cnt:1}},
+        {n:'Свиток телепорта',pr:45,it:{kind:'tp',n:'Свиток телепорта',cnt:1}}
+      ];
+      st.forEach((s,i)=>{h+='<div class="card"><div><b>'+s.n+'</b> • '+s.pr+' зол.</div><button class="gr" onclick="buyNpcIt('+i+')">Купить</button></div>';});
+    }else{
+      if(!(p.bag||[]).length)h+='<div class="card">Рюкзак пуст.</div>';
+      (p.bag||[]).forEach((it,idx)=>{
+        const val=it.kind=='chest'?80:it.kind=='key'?70:it.kind=='enc'?100:it.kind=='shard'?20:it.kind=='herb'?10:12;
+        h+='<div class="card"><div><b>'+it.n+' x'+it.cnt+'</b> • Скупка: '+val+' зол./шт</div><div style="display:flex;gap:4px"><button class="up" onclick="sellNpcIt('+idx+','+val+',1)">1</button><button class="dg" onclick="sellNpcIt('+idx+','+val+','+it.cnt+')">Все</button></div></div>';
+      });
+    }
+  }
+  l.innerHTML=h;
+}
+function toggleCartLot(id){const i=cartLots.indexOf(id);if(i>=0)cartLots.splice(i,1);else cartLots.push(id);renderCustomMarket();}
+function buyLotNow(id){
+  const i=marketLots.findIndex(x=>x.id===id);if(i<0)return;
+  const lot=marketLots[i];if(p.g<lot.price){alert('Недостаточно золота!');return;}
+  const cp=Object.assign({},lot);delete cp.id;delete cp.seller;delete cp.price;
+  if(!addBag(cp))return;p.g-=lot.price;marketLots.splice(i,1);cartLots=cartLots.filter(x=>x!==id);saveGame();ui();renderCustomMarket();
+}
+function payCartAll(){
+  const ch=marketLots.filter(x=>cartLots.includes(x.id));if(!ch.length)return;
+  const sum=ch.reduce((s,x)=>s+x.price,0);if(p.g<sum){alert('Недостаточно золота!');return;}
+  for(const lot of ch){
+    const cp=Object.assign({},lot);delete cp.id;delete cp.seller;delete cp.price;
+    if(!addBag(cp))break;p.g-=lot.price;marketLots=marketLots.filter(x=>x.id!==lot.id);cartLots=cartLots.filter(x=>x!==lot.id);
+  }
+  saveGame();ui();renderCustomMarket();
+}
+function sellQuickMkt(idx,val){const it=p.bag[idx];if(!it)return;it.cnt--;if(it.cnt<=0)p.bag.splice(idx,1);p.g+=val;saveGame();ui();renderCustomMarket();}
+function postNewLot(idx){
+  const it=p.bag[idx];if(!it)return;
+  const q=Math.max(1,Math.min(it.cnt,parseInt(document.getElementById('mq-'+idx).value)||1));
+  const pr=Math.max(10,parseInt(document.getElementById('mp-'+idx).value)||100);
+  const lot=Object.assign({},it,{id:'lot_'+Date.now()+'_'+Math.floor(Math.random()*999),seller:p.name||'Игрок',cnt:q,price:pr});
+  it.cnt-=q;if(it.cnt<=0)p.bag.splice(idx,1);marketLots.unshift(lot);saveGame();ui();renderCustomMarket();
+}
+function buyNpcIt(i){
+  const st=[{n:'Зелье лечения I ур.',pr:25,it:{kind:'pot',type:'hp',n:'Зелье лечения I ур.',val:30,cnt:1}},{n:'Зелье маны I ур.',pr:25,it:{kind:'pot',type:'mp',n:'Зелье маны I ур.',val:25,cnt:1}},{n:'Грубое зелье',pr:20,it:{kind:'raw',n:'Грубое зелье',cnt:1}},{n:'Свиток телепорта',pr:45,it:{kind:'tp',n:'Свиток телепорта',cnt:1}}][i];
+  if(!st||p.g<st.pr){alert('Недостаточно золота!');return;}
+  if(!addBag(Object.assign({},st.it)))return;p.g-=st.pr;saveGame();ui();renderCustomMarket();
+}
+function sellNpcIt(idx,val,qty){const it=p.bag[idx];if(!it)return;const q=Math.min(it.cnt,qty);it.cnt-=q;if(it.cnt<=0)p.bag.splice(idx,1);p.g+=val*q;saveGame();ui();renderCustomMarket();}
+const _baseOpenMdl=openMdl;
+openMdl=function(id,sh){_baseOpenMdl(id,sh);if(sh&&id=='mkt')renderCustomMarket();};
+const _baseStepMove=stepMove;
+stepMove=function(dir){
+  const f=p&&p.flData;
+  if(f&&dir==='sf'&&f.branch!==null&&f.side===4){
+    f.side=5;f.steps=(f.steps||0)+1;
+    const tiers=[{id:'copper',n:'Медный сундук',kn:'Медный ключ'},{id:'bronze',n:'Бронзовый сундук',kn:'Бронзовый ключ'},{id:'silver',n:'Серебряный сундук',kn:'Серебряный ключ'},{id:'gold',n:'Золотой сундук',kn:'Золотой ключ'},{id:'mithril',n:'Мифриловый сундук',kn:'Мифриловый ключ'}];
+    const ct=tiers[Math.min(4,Math.floor((p.d-1)/3))];
+    if(!f.chestTaken){
+      if(addBag({kind:'chest',tier:ct.id,n:ct.n,cnt:1})){f.chestTaken=true;msg("🧰 В тупике ты нашёл <b>"+ct.n+"</b> и положил его в рюкзак! Откроешь в инвентаре, когда будет "+ct.kn+".",1,'gd');}
+      else{msg("🧰 В тупике стоит <b>"+ct.n+"</b>, но рюкзак полон (30/30)! Освободи слот и забери его.",1,'wn');}
+    }else{msg("🪨 В тупике пусто — сундук уже у тебя в рюкзаке.",1);}
+    saveGame();ui();btn();return;
+  }
+  _baseStepMove(dir);
+  if(f&&dir==='fwd'&&f.branch===null){if(Math.random()>=0.15&&f.hasBranch){f.hasBranch=false;btn();}}
+};
 init(false);
 </script>
 </body>
